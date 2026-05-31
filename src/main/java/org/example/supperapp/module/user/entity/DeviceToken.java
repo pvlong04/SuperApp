@@ -1,0 +1,43 @@
+package org.example.supperapp.module.user.entity;
+
+import jakarta.persistence.*;
+import lombok.*;
+import org.example.supperapp.module.user.enums.DevicePlatform;
+
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "device_tokens", uniqueConstraints = {
+        @UniqueConstraint(name = "uk_device_user_token", columnNames = {"user_id", "token"})
+})
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class DeviceToken {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "user_id", nullable = false)
+    private Long userId;
+
+    @Column(nullable = false, length = 500)
+    private String token;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 10)
+    private DevicePlatform platform;
+
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
+
+    @PrePersist
+    protected void onCreate() {
+        if (createdAt == null) {
+            createdAt = LocalDateTime.now();
+        }
+    }
+}

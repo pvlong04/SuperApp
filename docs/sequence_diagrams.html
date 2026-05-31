@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>SuperApp — Sơ Đồ Tuần Tự</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+          rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f0f1a;
+            --card: #1a1a2e;
+            --border: #2a2a45;
+            --text: #e8e8f0;
+            --dim: #8888a8;
+            --blue: #4f8eff;
+            --purple: #8b5cf6;
+            --green: #22c55e;
+            --orange: #f59e0b;
+            --grad1: linear-gradient(135deg, #4f8eff, #8b5cf6)
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text)
+        }
+
+        .hd {
+            padding: 30px 40px;
+            text-align: center;
+            background: linear-gradient(180deg, #1a1a30, var(--bg));
+            border-bottom: 1px solid var(--border)
+        }
+
+        .hd h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            background: var(--grad1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text
+        }
+
+        .hd p {
+            color: var(--dim);
+            font-size: .9rem;
+            margin-top: 6px
+        }
+
+        .hd a {
+            color: var(--blue);
+            text-decoration: none;
+            font-size: .85rem
+        }
+
+        .ct {
+            padding: 30px 50px;
+            max-width: 1300px;
+            margin: 0 auto
+        }
+
+        .st {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin: 28px 0 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .st::before {
+            content: '';
+            width: 4px;
+            height: 22px;
+            background: var(--grad1);
+            border-radius: 2px
+        }
+
+        .db {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 24px;
+            overflow-x: auto;
+            transition: border-color .3s
+        }
+
+        .db:hover {
+            border-color: var(--blue)
+        }
+
+        .mermaid {
+            display: flex;
+            justify-content: center
+        }
+
+        .desc {
+            color: var(--dim);
+            font-size: .83rem;
+            margin-bottom: 14px;
+            line-height: 1.6
+        }
+
+        .note {
+            background: rgba(79, 142, 255, .08);
+            border-left: 3px solid var(--blue);
+            padding: 12px 16px;
+            border-radius: 0 8px 8px 0;
+            margin: 12px 0 20px;
+            font-size: .82rem;
+            color: var(--dim)
+        }
+
+        .ft {
+            text-align: center;
+            padding: 24px;
+            color: var(--dim);
+            font-size: .75rem;
+            border-top: 1px solid var(--border)
+        }
+    </style>
+</head>
+<body>
+<div class="hd">
+    <h1>🔀 Sơ Đồ Tuần Tự — System Interactions</h1>
+    <p>Tương tác giữa các module trong các luồng chính · <a href="erd_module_overview.html">← Quay lại Tổng Quan</a></p>
+</div>
+<div class="ct">
+
+    <div class="st">1. Checkout & Thanh Toán Đơn Hàng</div>
+    <p class="desc">Luồng tương tác giữa User, Cart, Catalog, Order, Promotion, Payment và Notification khi
+        checkout.</p>
+    <div class="db">
+        <div class="mermaid">
+            sequenceDiagram
+            actor User
+            participant Cart as 🛒 Cart
+            participant Catalog as 📦 Catalog
+            participant Promo as 🎫 Promotion
+            participant Order as 📋 Order
+            participant Payment as 💳 Payment
+            participant Wallet as 👛 Wallet
+            participant Notif as 🔔 Notification
+            participant Merchant as 🏪 Merchant
+            User->>Cart: getCartItems()
+            Cart->>Catalog: validateSkuStock(skuIds)
+            Catalog-->>Cart: stockConfirmed
+            Cart-->>User: cartSummary
+            User->>Order: createOrder(items, address, idempotencyKey)
+            Order->>Promo: validateVoucher(code)
+            Promo-->>Order: discount applied
+            Order->>Payment: processPayment(amount, method)
+            alt Wallet Payment
+            Payment->>Wallet: deductBalance(amount)
+            Wallet-->>Payment: balanceDeducted
+            else Gateway Payment
+            Payment->>Payment: redirectToGateway()
+            Payment-->>Payment: webhookCallback(txnId)
+            end
+            Payment-->>Order: paymentConfirmed
+            Order->>Catalog: decrementStock(skuIds)
+            Order-->>User: orderCreated
+            Order->>Notif: sendOrderConfirmation(userId)
+            Order->>Merchant: notifyNewOrder(shopId)
+            Merchant-->>Order: orderAccepted
+        </div>
+    </div>
+    <div class="note">
+        <strong>Idempotency:</strong> idempotencyKey đảm bảo retry an toàn — nếu đã có order với key này, trả về order
+        cũ.<br>
+        <strong>Snapshot:</strong> order_items lưu product_name + unit_price tại thời điểm tạo, không bị ảnh hưởng khi
+        giá thay đổi.<br>
+        <strong>Stock:</strong> SKU stock giảm sau khi payment thành công, dùng @Version optimistic lock.
+    </div>
+
+    <div class="st">2. Giao Đồ Ăn End-to-End</div>
+    <p class="desc">Luồng đầy đủ từ đặt đồ ăn đến giao hàng, bao gồm dispatch tài xế và tính earning.</p>
+    <div class="db">
+        <div class="mermaid">
+            sequenceDiagram
+            actor User
+            participant Food as 🍜 Food
+            participant Pay as 💳 Payment
+            participant Rest as 🏪 Restaurant
+            participant Driver as 🏍️ Driver
+            participant Notif as 🔔 Notification
+            participant Wallet as 👛 Wallet
+            User->>Food: createFoodOrder(restaurantId, items, options)
+            Food->>Pay: processPayment(amount)
+            Pay-->>Food: paymentSuccess
+            Food->>Rest: notifyNewOrder()
+            Food->>Notif: pushNotification(restaurant)
+            Rest->>Food: acceptOrder()
+            Food->>Food: status = PREPARING
+            Rest->>Food: foodReady()
+            Food->>Driver: createDriverJob(type=FOOD, refId)
+            Driver->>Driver: matchNearestAvailable()
+            Driver-->>Food: driverAssigned(driverId)
+            Food->>Notif: pushNotification(user, driverInfo)
+            Driver->>Rest: arrivedAtRestaurant()
+            Rest->>Driver: handoverFood()
+            Driver->>Food: pickedUp()
+            Driver->>User: delivering(location tracking)
+            Driver->>Food: markDelivered()
+            Food->>Food: status = COMPLETED
+            Food->>Wallet: creditDriverEarning(driverId, amount)
+            Food->>Notif: pushNotification(user, delivered)
+        </div>
+    </div>
+    <div class="note">
+        <strong>Driver Dispatch:</strong> driver_jobs với type=FOOD. Status flow:
+        OFFERED→ACCEPTED→ARRIVED→PICKED_UP→DELIVERED.<br>
+        <strong>Earnings:</strong> driver_earnings ghi nhận BASE + TIP + INCENTIVE cho mỗi job.<br>
+        <strong>Group Order:</strong> Nếu là group order, host_user_id tạo join_code để mọi người tham gia chọn món
+        riêng.
+    </div>
+
+    <div class="st">3. Đặt Xe Ride-Hailing</div>
+    <p class="desc">Luồng đặt xe từ request đến hoàn tất trip, bao gồm matching driver và GPS tracking.</p>
+    <div class="db">
+        <div class="mermaid">
+            sequenceDiagram
+            actor User
+            participant Ride as 🚗 Ride
+            participant Driver as 🏍️ Driver
+            participant Pay as 💳 Payment
+            participant Wallet as 👛 Wallet
+            participant Notif as 🔔 Notification
+            User->>Ride: requestRide(pickup, destination, stops)
+            Ride->>Ride: calculateFare(distance, surgeMultiplier)
+            Ride-->>User: estimatedFare
+            User->>Ride: confirmBooking(idempotencyKey)
+            Ride->>Driver: broadcastToNearbyDrivers(location, radius)
+            Driver->>Driver: filterOnlineDrivers(type=BIKE/CAR)
+            Driver-->>Ride: driverAccepted(driverId)
+            Ride->>Ride: status = MATCHED
+            Ride->>Notif: pushNotification(user, driverInfo)
+            Driver->>Ride: arrivedAtPickup()
+            Ride->>Notif: pushNotification(user, driverArrived)
+            User->>Ride: startTrip()
+            Ride->>Ride: status = IN_PROGRESS
+            loop Every 5 seconds
+            Driver->>Ride: updateLocation(lat, lng)
+            Ride->>Ride: save to ride_locations
+            end
+            Driver->>Ride: completeTrip()
+            Ride->>Ride: calculateActualFare()
+            Ride->>Pay: chargeUser(actualFare)
+            Pay-->>Ride: paymentSuccess
+            Ride->>Wallet: creditDriverEarning()
+            Ride-->>User: tripCompleted
+            User->>Ride: rateDriver(stars, comment)
+        </div>
+    </div>
+    <div class="note">
+        <strong>Surge Pricing:</strong> rides.surge_multiplier tăng giá giờ cao điểm dựa trên demand/supply.<br>
+        <strong>GPS Tracking:</strong> ride_locations ghi nhận lat/lng mỗi 5s. driver_location_history lưu lịch sử dài
+        hạn.<br>
+        <strong>Multi-stop:</strong> ride_stops cho phép thêm điểm dừng với stop_order.
+    </div>
+
+    <div class="st">4. Flash Sale — High Concurrency</div>
+    <p class="desc">Xử lý flash sale với Redis atomic operations để chống oversell khi hàng ngàn user mua đồng thời.</p>
+    <div class="db">
+        <div class="mermaid">
+            sequenceDiagram
+            actor User
+            participant Promo as 🔥 Promotion
+            participant Redis as ⚡ Redis
+            participant Order as 📋 Order
+            participant Pay as 💳 Payment
+            participant Catalog as 📦 Catalog
+            participant Notif as 🔔 Notification
+            User->>Promo: viewFlashSale(saleId)
+            Promo-->>User: flashSaleItems(sku, salePrice, remaining)
+            User->>Promo: attemptPurchase(skuId, qty)
+            Promo->>Redis: DECRBY flash_stock:{skuId} qty
+            alt Stock Available
+            Redis-->>Promo: remainingStock >= 0
+            Promo->>Order: createOrder(sku, salePrice)
+            Order->>Pay: processPayment(amount, timeout=15min)
+            alt Payment Success
+            Pay-->>Order: paymentConfirmed
+            Order->>Catalog: confirmStockDeduct(skuId)
+            Order-->>User: orderConfirmed
+            Order->>Notif: sendConfirmation()
+            else Payment Timeout
+            Pay-->>Order: paymentFailed
+            Order->>Redis: INCRBY flash_stock:{skuId} qty
+            Order-->>User: orderCancelled
+            end
+            else Out of Stock
+            Redis-->>Promo: remainingStock < 0
+            Promo->>Redis: INCRBY flash_stock:{skuId} qty
+            Promo-->>User: soldOut
+            end
+        </div>
+    </div>
+    <div class="note">
+        <strong>Redis Atomic:</strong> DECRBY đảm bảo atomic stock decrement — không cần DB lock, throughput cao.<br>
+        <strong>Rollback:</strong> Nếu payment timeout (15 phút), stock trả lại Redis qua INCRBY.<br>
+        <strong>Double Write:</strong> Sau payment success, stock cũng được cập nhật trong MySQL (skus.stock) để
+        consistency.
+    </div>
+
+    <div class="st">5. Thanh Toán Gateway & Webhook</div>
+    <p class="desc">Chi tiết tương tác giữa hệ thống và payment gateway (VNPay/MoMo/ZaloPay) qua webhook.</p>
+    <div class="db">
+        <div class="mermaid">
+            sequenceDiagram
+            actor User
+            participant App as 📱 SuperApp
+            participant Pay as 💳 Payment
+            participant GW as 🏦 Gateway
+            participant WH as 📡 Webhook
+            participant Notif as 🔔 Notification
+            User->>App: selectPaymentMethod(VNPAY)
+            App->>Pay: createPayment(refType, refId, amount)
+            Pay->>Pay: save payment(status=PENDING)
+            Pay->>GW: initiateCharge(amount, returnUrl)
+            GW-->>Pay: paymentUrl
+            Pay-->>App: redirectUrl
+            App-->>User: redirect to gateway page
+            User->>GW: complete payment on gateway
+            GW->>WH: POST /webhook/vnpay (txnId, status)
+            WH->>WH: save webhook_event(external_id, payload)
+            WH->>Pay: updatePayment(txnId, SUCCESS)
+            Pay->>Pay: create transaction(type=CHARGE)
+            Pay-->>WH: acknowledged
+            Pay->>Notif: sendPaymentConfirmation(userId)
+            Note over Pay,GW: Nếu thất bại, tạo payment_retries và retry
+        </div>
+    </div>
+    <div class="note">
+        <strong>Idempotency:</strong> webhook_events.external_id (UK) đảm bảo xử lý webhook chỉ 1 lần.<br>
+        <strong>Retry:</strong> payment_retries ghi nhận mỗi lần retry với attempt number và error_code.<br>
+        <strong>Polymorphic:</strong> payments.ref_type (ORDER/RIDE/FOOD/WALLET) + ref_id cho phép 1 bảng payment phục
+        vụ mọi module.
+    </div>
+
+    <div class="st">6. Fraud Detection — AI Module</div>
+    <p class="desc">Luồng phát hiện gian lận tự động khi có giao dịch đáng ngờ, tích hợp với payment module.</p>
+    <div class="db">
+        <div class="mermaid">
+            sequenceDiagram
+            participant Pay as 💳 Payment
+            participant AI as 🤖 AI/Fraud
+            participant Redis as ⚡ Redis
+            participant Admin as 👮 Admin
+            participant Notif as 🔔 Notification
+            participant User as 👤 User
+            Pay->>AI: analyzeTransaction(userId, amount, deviceFp)
+            AI->>AI: log fraud_feature_logs
+            AI->>Redis: get failedAttempts24h(userId)
+            Redis-->>AI: numFailed
+            AI->>AI: calculateRiskScore(amount, device, ip, history)
+            alt Low Risk
+            AI-->>Pay: decision = ALLOW
+            else Medium Risk
+            AI-->>Pay: decision = REVIEW_2FA
+            Pay->>User: request 2FA verification
+            User->>Pay: verify TOTP code
+            else High Risk
+            AI->>AI: create fraud_alert(decision=BLOCK)
+            AI-->>Pay: decision = BLOCK
+            Pay->>Pay: rejectPayment()
+            AI->>Notif: alertAdminTeam()
+            AI->>Admin: create moderation_item(ESCALATED)
+            end
+        </div>
+    </div>
+    <div class="note">
+        <strong>Feature Logs:</strong> fraud_feature_logs ghi amount, device_fp_hash, ip_country, num_failed_24h cho ML
+        model.<br>
+        <strong>Decision:</strong> ALLOW (thông qua), REVIEW_2FA (yêu cầu xác thực thêm), BLOCK (từ chối + alert admin).<br>
+        <strong>Escalation:</strong> Giao dịch bị BLOCK tạo moderation_item trong admin module để review thủ công.
+    </div>
+
+</div>
+<div class="ft">SuperApp Sequence Diagrams · 6 System Interactions · Generated 2026-05-30</div>
+<script>mermaid.initialize({
+    startOnLoad: true,
+    theme: 'dark',
+    themeVariables: {
+        primaryColor: '#1a2a4a',
+        primaryTextColor: '#e8e8f0',
+        primaryBorderColor: '#4f8eff',
+        lineColor: '#4f8eff',
+        fontSize: '12px'
+    },
+    sequence: {mirrorActors: false, messageMargin: 35}
+});</script>
+</body>
+</html>

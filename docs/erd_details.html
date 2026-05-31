@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>SuperApp — ERD Chi Tiết</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+          rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f0f1a;
+            --card: #1a1a2e;
+            --border: #2a2a45;
+            --text: #e8e8f0;
+            --dim: #8888a8;
+            --blue: #4f8eff;
+            --purple: #8b5cf6;
+            --green: #22c55e;
+            --orange: #f59e0b;
+            --red: #ef4444;
+            --grad1: linear-gradient(135deg, #4f8eff, #8b5cf6)
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text)
+        }
+
+        .hd {
+            padding: 30px 40px;
+            text-align: center;
+            background: linear-gradient(180deg, #1a1a30, var(--bg));
+            border-bottom: 1px solid var(--border)
+        }
+
+        .hd h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            background: var(--grad1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text
+        }
+
+        .hd p {
+            color: var(--dim);
+            font-size: .9rem;
+            margin-top: 6px
+        }
+
+        .hd a {
+            color: var(--blue);
+            text-decoration: none;
+            font-size: .85rem
+        }
+
+        .ct {
+            padding: 30px 50px;
+            max-width: 1300px;
+            margin: 0 auto
+        }
+
+        .st {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin: 28px 0 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .st::before {
+            content: '';
+            width: 4px;
+            height: 22px;
+            background: var(--grad1);
+            border-radius: 2px
+        }
+
+        .db {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 24px;
+            overflow-x: auto;
+            transition: border-color .3s
+        }
+
+        .db:hover {
+            border-color: var(--blue)
+        }
+
+        .mermaid {
+            display: flex;
+            justify-content: center
+        }
+
+        .desc {
+            color: var(--dim);
+            font-size: .83rem;
+            margin-bottom: 14px;
+            line-height: 1.6
+        }
+
+        .ft {
+            text-align: center;
+            padding: 24px;
+            color: var(--dim);
+            font-size: .75rem;
+            border-top: 1px solid var(--border)
+        }
+    </style>
+</head>
+<body>
+<div class="hd">
+    <h1>📊 ERD Chi Tiết — 20 Modules</h1>
+    <p>Sơ đồ quan hệ thực thể cho từng module · <a href="erd_module_overview.html">← Quay lại Tổng Quan</a></p>
+</div>
+<div class="ct">
+
+    <div class="st">1. module-identity (7 entities)</div>
+    <p class="desc">Quản lý xác thực, phân quyền RBAC. Users là entity trung tâm của toàn hệ thống, được tham chiếu
+        logical từ mọi module khác.</p>
+    <div class="db">
+        <div class="mermaid">
+            erDiagram
+            users { bigint id PK
+            varchar email UK
+            varchar phone UK
+            varchar password_hash
+            varchar status }
+            roles { bigint id PK
+            varchar name UK }
+            permissions { bigint id PK
+            varchar code UK }
+            role_permissions { bigint role_id FK
+            bigint permission_id FK }
+            user_roles { bigint user_id FK
+            bigint role_id FK }
+            user_2fa { bigint id PK
+            bigint user_id FK
+            varchar totp_secret
+            boolean enabled }
+            oauth_accounts { bigint id PK
+            bigint user_id FK
+            varchar provider
+            varchar provider_user_id }
+            users ||--o{ user_roles : has
+            roles ||--o{ user_roles : assigned
+            roles ||--o{ role_permissions : has
+            permissions ||--o{ role_permissions : granted
+            users ||--o| user_2fa : has
+            users ||--o{ oauth_accounts : links
+        </div>
+    </div>
+
+    <div class="st">2. module-session (4 entities)</div>
+    <p class="desc">Quản lý phiên đăng nhập, refresh token, OTP và lịch sử đăng nhập. Cross-ref đến identity.users qua
+        user_id.</p>
+    <div class="db">
+        <div class="mermaid">
+            erDiagram
+            refresh_tokens { bigint id PK
+            bigint user_id FK
+            varchar token_hash UK
+            timestamp expires_at
+            boolean revoked }
+            user_sessions { bigint id PK
+            bigint user_id FK
+            varchar device_info
+            varchar ip_address }
+            otp_records { bigint id PK
+            varchar phone
+            varchar purpose
+            varchar code_hash
+            timestamp expires_at }
+            login_attempts { bigint id PK
+            bigint user_id FK
+            varchar ip_address
+            boolean success }
+            refresh_tokens }o--|| user_sessions : user
+            login_attempts }o--|| user_sessions : user
+        </div>
+    </div>
+
+    <div class="st">3. module-user (5 entities)</div>
+    <p class="desc">Hồ sơ người dùng, địa chỉ, KYC, cài đặt riêng tư và device token cho push notification.</p>
+    <div class="db">
+        <div class="mermaid">
+            erDiagram
+            user_profiles { bigint id PK
+            bigint user_id FK
+            varchar full_name
+            date dob
+            varchar avatar_url }
+            addresses { bigint id PK
+            bigint user_id FK
+            varchar label
+            varchar address_line
+            boolean is_default }
+            kyc_documents { bigint id PK
+            bigint user_id FK
+            varchar doc_type
+            varchar status }
+            privacy_settings { bigint id PK
+            bigint user_id FK
+            boolean show_profile }
+            device_tokens { bigint id PK
+            bigint user_id FK
+            varchar fcm_token UK
+            varchar platform }
+            user_profiles ||--|| addresses : user
+            user_profiles ||--|| kyc_documents : user
+            user_profiles ||--|| privacy_settings : user
+            user_profiles ||--|| device_tokens : user
+        </div>
+    </div>
+
+    <div class="st">4. module-catalog (10 entities)</div>
+    <p class="desc">Sản phẩm, SKU, shop, danh mục, hình ảnh, thuộc tính, Q&amp;A. SKU dùng optimistic lock (@Version)
+        cho stock.</p>
+    <div class="db">
+        <div class="mermaid">
+            erDiagram
+            categories { bigint id PK
+            bigint parent_id FK
+            varchar name
+            varchar slug UK }
+            shops { bigint id PK
+            bigint owner_user_id FK
+            varchar name
+            boolean verified }
+            products { bigint id PK
+            bigint shop_id FK
+            bigint category_id FK
+            varchar name
+            varchar status }
+            skus { bigint id PK
+            bigint product_id FK
+            varchar sku_code UK
+            decimal price
+            int stock
+            int version }
+            product_images { bigint id PK
+            bigint product_id FK
+            varchar url }
+            product_attributes { bigint id PK
+            bigint product_id FK
+            varchar attr_name
+            varchar attr_value }
+            product_favorites { bigint user_id FK
+            bigint product_id FK }
+            product_questions { bigint id PK
+            bigint product_id FK
+            bigint user_id FK
+            text content }
+            product_answers { bigint id PK
+            bigint question_id FK
+            bigint shop_id FK
+            text content }
+            shop_followers { bigint user_id FK
+            bigint shop_id FK }
+            categories ||--o{ categories : parent
+            shops ||--o{ products : owns
+            products }o--|| categories : belongs
+            products ||--o{ skus : variants
+            products ||--o{ product_images : has
+            products ||--o{ product_attributes : has
+            products ||--o{ product_favorites : liked
+            products ||--o{ product_questions : qa
+            product_questions ||--o{ product_answers : answered
+            shops ||--o{ shop_followers : followed
+        </div>
+    </div>
+
+    <div class="st">5. module-cart (3 entities)</div>
+    <p class="desc">Giỏ hàng per-user. cart_items là sản phẩm đang chọn, saved_cart_items là mục đã lưu lại. Cross-ref
+        sku_id → catalog.skus.</p>
+    <div class="db">
+        <div class="mermaid">
+            erDiagram
+            carts { bigint id PK
+            bigint user_id FK }
+            cart_items { bigint id PK
+            bigint cart_id FK
+            bigint sku_id
+            int quantity }
+            saved_cart_items { bigint id PK
+            bigint cart_id FK
+            bigint sku_id
+            int quantity }
+            carts ||--o{ cart_items : contains
+            carts ||--o{ saved_cart_items : saved
+        </div>
+    </div>
+
+    <div class="st">6. module-order (6 entities)</div>
+    <p class="desc">Vòng đời đơn hàng: PENDING→CONFIRMED→PACKED→SHIPPING→DELIVERED→COMPLETED. order_items snapshot giá
+        tại thời điểm đặt.</p>
+    <div class="db">
+        <div class="mermaid">
+            erDiagram
+            orders { bigint id PK
+            bigint user_id FK
+            bigint shop_id
+            varchar status
+            decimal total_amount
+            varchar idempotency_key UK }
+            order_items { bigint id PK
+            bigint order_id FK
+            bigint sku_id
+            varchar product_name
+            decimal unit_price
+            int quantity }
+            order_history { bigint id PK
+            bigint order_id FK
+            varchar from_status
+            varchar to_status }
+            shipments { bigint id PK
+            bigint order_id FK
+            varchar tracking_number
+            varchar carrier }
+            invoices { bigint id PK
+            bigint order_id FK
+            varchar file_url }
+            order_tips { bigint id PK
+            bigint order_id FK
+            bigint user_id FK
+            decimal amount }
+            orders ||--o{ order_items : contains
+            orders ||--o{ order_history : tracks
+            orders ||--o| shipments : ships
+            orders ||--o| invoices : invoiced
+            orders ||--o| order_tips : tipped
+        </div>
+    </div>
+
+    <div class="st">7. module-returns (4 entities)</div>
+    <p class="desc">Khiếu nại và hoàn trả đơn hàng. Cross-ref order_id → order.orders.</p>
+    <div class="db">
+        <div class="mermaid">
+            erDiagram
+            order_disputes { bigint id PK
+            bigint order_id
+            bigint user_id FK
+            varchar reason
+            varchar status }
+            order_dispute_messages { bigint id PK
+            bigint dispute_id FK
+            bigint sender_id FK
+            text content }
+            order_returns { bigint id PK
+            bigint order_id
+            bigint user_id FK
+            varchar status }
+            order_return_items { bigint id PK
+            bigint return_id FK
+            bigint order_item_id
+            int quantity }
+            order_disputes ||--o{ order_dispute_messages : thread
+            order_returns ||--o{ order_return_items : items
+        </div>
+    </div>
+
+    <div class="st">8. module-merchant (4 entities)</div>
+    <p class="desc">Onboarding merchant, quản lý payout và import sản phẩm hàng loạt. Cross-ref shop_id →
+        catalog.shops.</p>
+    <div class="db">
+        <div class="mermaid">
+            erDiagram
+            merchants { bigint id PK
+            bigint user_id FK
+            bigint shop_id
+            varchar business_name
+            varchar status }
+            merchant_payouts { bigint id PK
+            bigint merchant_id FK
+            decimal amount
+            varchar status }
+            shipping_methods { bigint id PK
+            bigint shop_id
+            varchar name
+            decimal base_fee }
+            bulk_import_jobs { bigint id PK
+            bigint merchant_id FK
+            varchar file_url
+            varchar status
+            int total_rows }
+            merchants ||--o{ merchant_payouts : requests
+            merchants ||--o{ bulk_import_jobs : imports
+        </div>
+    </div>
+
+    <div class="st">9. module-driver (7 entities)</div>
+    <p class="desc">Tài xế, phương tiện, công việc dispatch, thu nhập, incentive. driver_jobs.ref_id là polymorphic FK
+        (ride/food/parcel).</p>
+    <div class="db">
+        <div class="mermaid">
+            erDiagram
+            drivers { bigint id PK
+            bigint user_id FK
+            varchar license_number
+            varchar status
+            boolean is_online }
+            vehicles { bigint id PK
+            bigint driver_id FK
+            varchar type
+            varchar plate_number }
+            driver_jobs { bigint id PK
+            bigint driver_id FK
+            varchar type
+            bigint ref_id
+            varchar status }
+            driver_earnings { bigint id PK
+            bigint driver_id FK
+            bigint job_id FK
+            decimal amount
+            varchar type }
+            driver_incentives { bigint id PK
+            varchar name
+            varchar type
+            decimal reward_amount }
+            driver_incentive_progress { bigint id PK
+            bigint driver_id FK
+            bigint incentive_id FK
+            int current_value
+            boolean completed }
+            driver_location_history { bigint id PK
+            bigint driver_id FK
+            decimal latitude
+            decimal longitude }
+            drivers ||--o{ vehicles : owns
+            drivers ||--o{ driver_jobs : assigned
+            drivers ||--o{ driver_earnings : earns
+            driver_jobs ||--o{ driver_earnings : generates
+            drivers ||--o{ driver_incentive_progress : tracks
+            driver_incentives ||--o{ driver_incentive_progress : tracked
+            drivers ||--o{ driver_location_history : locates
+        </div>
+    </div>
+
+    <div class="st">10. module-ride (5 entities)</div>
+    <p class="desc">Đặt xe, điểm dừng, tracking GPS, đánh giá. Parcels là gửi hàng (tách riêng khỏi rides). Dùng
+        idempotency_key chống duplicate.</p>
+    <div class="db">
+        <div class="mermaid">
+            erDiagram
+            rides { bigint id PK
+            bigint user_id FK
+            varchar status
+            decimal estimated_fare
+            decimal actual_fare
+            varchar idempotency_key UK }
+            ride_stops { bigint id PK
+            bigint ride_id FK
+            int stop_order
+            decimal latitude }
+            ride_locations { bigint id PK
+            bigint ride_id FK
+            decimal latitude
+            decimal longitude }
+            ride_ratings { bigint id PK
+            bigint ride_id FK
+            bigint user_id FK
+            int stars }
+            parcels { bigint id PK
+            bigint user_id FK
+            varchar status
+            decimal weight
+            varchar idempotency_key UK }
+            rides ||--o{ ride_stops : has
+            rides ||--o{ ride_locations : tracking
+            rides ||--o| ride_ratings : rated
+        </div>
+    </div>
+
+    <div class="st">11. module-food (13 entities)</div>
+    <p class="desc">Nhà hàng, menu, tùy chọn món, đặt đồ ăn, đặt nhóm, khuyến mãi nhà hàng. Module lớn nhất hệ
+        thống.</p>
+    <div class="db">
+        <div class="mermaid">
+            erDiagram
+            cuisines { bigint id PK
+            varchar name UK }
+            restaurants { bigint id PK
+            bigint owner_user_id FK
+            varchar name
+            varchar status }
+            restaurant_favorites { bigint user_id FK
+            bigint restaurant_id FK }
+            menus { bigint id PK
+            bigint restaurant_id FK
+            varchar name }
+            menu_items { bigint id PK
+            bigint menu_id FK
+            varchar name
+            decimal price }
+            menu_options { bigint id PK
+            bigint menu_item_id FK
+            varchar name }
+            menu_option_values { bigint id PK
+            bigint option_id FK
+            varchar value
+            decimal extra_price }
+            food_orders { bigint id PK
+            bigint user_id FK
+            bigint restaurant_id FK
+            varchar status
+            decimal total_amount }
+            food_order_items { bigint id PK
+            bigint food_order_id FK
+            bigint menu_item_id FK
+            int quantity }
+            food_order_item_options { bigint id PK
+            bigint food_order_item_id FK
+            bigint option_value_id FK }
+            group_food_orders { bigint id PK
+            bigint host_user_id FK
+            varchar join_code UK }
+            group_food_order_participants { bigint id PK
+            bigint group_order_id FK
+            bigint user_id FK }
+            food_promotions { bigint id PK
+            bigint restaurant_id FK
+            varchar title
+            decimal discount_percent }
+            restaurants ||--o{ menus : has
+            restaurants ||--o{ restaurant_favorites : favorited
+            restaurants ||--o{ food_orders : receives
+            restaurants ||--o{ food_promotions : offers
+            menus ||--o{ menu_items : contains
+            menu_items ||--o{ menu_options : has
+            menu_options ||--o{ menu_option_values : values
+            food_orders ||--o{ food_order_items : contains
+            food_order_items ||--o{ food_order_item_options : options
+            group_food_orders ||--o{ group_food_order_participants : members
+        </div>
+    </div>
+
+    <div class="st">12. module-payment (7 entities)</div>
+    <p class="desc">Thanh toán đa cổng (VNPay, MoMo, ZaloPay, Wallet, COD). payments.ref_type+ref_id là polymorphic ref
+        đến order/ride/food.</p>
+    <div class="db">
+        <div class="mermaid">
+            erDiagram
+            payments { bigint id PK
+            bigint user_id FK
+            varchar ref_type
+            bigint ref_id
+            decimal amount
+            varchar payment_method
+            varchar status }
+            transactions { bigint id PK
+            bigint payment_id FK
+            varchar type
+            decimal amount }
+            payment_methods { bigint id PK
+            bigint user_id FK
+            varchar type
+            varchar last_four }
+            bank_accounts { bigint id PK
+            bigint user_id FK
+            varchar bank_name
+            varchar account_number }
+            refunds { bigint id PK
+            bigint payment_id FK
+            decimal amount
+            varchar status }
+            webhook_events { bigint id PK
+            varchar provider
+            varchar external_id UK
+            varchar status }
+            payment_retries { bigint id PK
+            bigint payment_id FK
+            int attempt
+            varchar error_code }
+            payments ||--o{ transactions : logs
+            payments ||--o{ refunds : refunded
+            payments ||--o{ payment_retries : retries
+        </div>
+    </div>
+
+    <div class="st">13. module-wallet (4 entities)</div>
+    <p class="desc">Ví điện tử với optimistic lock (@Version). wallet_transactions ghi log double-entry. QR token cho
+        chuyển tiền.</p>
+    <div class="db">
+        <div class="mermaid">
+            erDiagram
+            wallets { bigint id PK
+            bigint user_id FK
+            decimal balance
+            varchar currency
+            int version }
+            wallet_transactions { bigint id PK
+            bigint wallet_id FK
+            varchar type
+            decimal amount
+            decimal balance_after }
+            wallet_limits { bigint id PK
+            varchar kyc_tier
+            decimal daily_limit
+            decimal monthly_limit }
+            wallet_qr_tokens { bigint id PK
+            bigint wallet_id FK
+            varchar token UK
+            decimal amount
+            timestamp expires_at }
+            wallets ||--o{ wallet_transactions : history
+            wallets ||--o{ wallet_qr_tokens : generates
+        </div>
+    </div>
+
+    <div class="st">14. module-promotion (9 entities)</div>
+    <p class="desc">Voucher, flash sale (stock qua Redis), loyalty points, banners quảng cáo. flash_sale_items.sku_id
+        cross-ref catalog.skus.</p>
+    <div class="db">
+        <div class="mermaid">
+            erDiagram
+            vouchers { bigint id PK
+            varchar code UK
+            varchar type
+            decimal discount_value
+            int total_qty
+            int used_qty }
+            user_vouchers { bigint id PK
+            bigint user_id FK
+            bigint voucher_id FK
+            boolean used }
+            promotions { bigint id PK
+            varchar name
+            varchar type
+            varchar status }
+            flash_sales { bigint id PK
+            bigint promotion_id FK
+            timestamp start_at
+            timestamp end_at }
+            flash_sale_items { bigint id PK
+            bigint flash_sale_id FK
+            bigint sku_id
+            decimal sale_price
+            int total_stock }
+            loyalty_points { bigint id PK
+            bigint user_id FK
+            int balance }
+            loyalty_rewards { bigint id PK
+            varchar name
+            int points_required }
+            loyalty_redemptions { bigint id PK
+            bigint user_id FK
+            bigint reward_id FK
+            int points_spent }
+            banners { bigint id PK
+            varchar title
+            varchar image_url
+            boolean active }
+            vouchers ||--o{ user_vouchers : claimed
+            promotions ||--o| flash_sales : has
+            flash_sales ||--o{ flash_sale_items : contains
+            loyalty_rewards ||--o{ loyalty_redemptions : redeemed
+        </div>
+    </div>
+
+    <div class="st">15. module-review (5 entities)</div>
+    <p class="desc">Đánh giá sản phẩm, hình ảnh review, shop trả lời, báo cáo vi phạm, vote hữu ích.</p>
+    <div class="db">
+        <div class="mermaid">
+            erDiagram
+            reviews { bigint id PK
+            bigint user_id FK
+            bigint product_id
+            bigint order_id
+            int stars
+            varchar status }
+            review_images { bigint id PK
+            bigint review_id FK
+            varchar url }
+            review_replies { bigint id PK
+            bigint review_id FK
+            bigint shop_id }
+            review_reports { bigint id PK
+            bigint review_id FK
+            bigint reporter_id FK
+            varchar reason }
+            review_helpful { bigint id PK
+            bigint review_id FK
+            bigint user_id FK }
+            reviews ||--o{ review_images : has
+            reviews ||--o| review_replies : replied
+            reviews ||--o{ review_reports : reported
+            reviews ||--o{ review_helpful : voted
+        </div>
+    </div>
+
+    <div class="st">16. module-chat (5 entities)</div>
+    <p class="desc">Chat realtime: hội thoại DIRECT/SUPPORT, tin nhắn với đính kèm, chặn người dùng.</p>
+    <div class="db">
+        <div class="mermaid">
+            erDiagram
+            conversations { bigint id PK
+            varchar type }
+            conversation_participants { bigint id PK
+            bigint conversation_id FK
+            bigint user_id FK }
+            messages { bigint id PK
+            bigint conversation_id FK
+            bigint sender_id FK
+            text content
+            boolean recalled }
+            message_attachments { bigint id PK
+            bigint message_id FK
+            varchar file_url }
+            chat_blocks { bigint id PK
+            bigint blocker_id FK
+            bigint blocked_id FK }
+            conversations ||--o{ conversation_participants : has
+            conversations ||--o{ messages : contains
+            messages ||--o{ message_attachments : attached
+        </div>
+    </div>
+
+    <div class="st">17. module-notification (3 entities)</div>
+    <p class="desc">Thông báo đa kênh (PUSH/EMAIL/SMS), cài đặt ưu tiên, lịch Do Not Disturb.</p>
+    <div class="db">
+        <div class="mermaid">
+            erDiagram
+            notifications { bigint id PK
+            bigint user_id FK
+            varchar type
+            varchar title
+            boolean is_read
+            varchar ref_type
+            bigint ref_id }
+            notification_preferences { bigint id PK
+            bigint user_id FK
+            varchar channel
+            boolean enabled }
+            notification_dnd_schedules { bigint id PK
+            bigint user_id FK
+            time start_time
+            time end_time }
+        </div>
+    </div>
+
+    <div class="st">18. module-search (2 entities)</div>
+    <p class="desc">Lịch sử tìm kiếm và từ khóa trending. Full-text search qua Qdrant vector DB.</p>
+    <div class="db">
+        <div class="mermaid">
+            erDiagram
+            search_history { bigint id PK
+            bigint user_id FK
+            varchar keyword
+            timestamp searched_at }
+            trending_keywords { bigint id PK
+            varchar keyword UK
+            int score
+            date trending_date }
+        </div>
+    </div>
+
+    <div class="st">19. module-ai (6 entities)</div>
+    <p class="desc">AI chatbot sessions, fraud detection. fraud_alerts.payment_id cross-ref payment.payments.</p>
+    <div class="db">
+        <div class="mermaid">
+            erDiagram
+            ai_sessions { bigint id PK
+            bigint user_id FK
+            varchar status }
+            ai_messages { bigint id PK
+            bigint session_id FK
+            varchar role
+            text content
+            int token_count }
+            ai_feedback { bigint id PK
+            bigint message_id FK
+            varchar feedback }
+            faq_documents { bigint id PK
+            varchar title
+            varchar source_url }
+            fraud_alerts { bigint id PK
+            bigint user_id FK
+            bigint payment_id
+            varchar decision }
+            fraud_feature_logs { bigint id PK
+            bigint user_id FK
+            decimal amount
+            varchar device_fp_hash }
+            ai_sessions ||--o{ ai_messages : contains
+            ai_messages ||--o| ai_feedback : rated
+        </div>
+    </div>
+
+    <div class="st">20. module-admin (4 entities)</div>
+    <p class="desc">Cài đặt hệ thống, moderation content, audit log thường và audit log critical (chứa JSON
+        details).</p>
+    <div class="db">
+        <div class="mermaid">
+            erDiagram
+            admin_settings { bigint id PK
+            varchar settings_key UK
+            text value }
+            moderation_items { bigint id PK
+            varchar item_type
+            bigint item_id
+            varchar status }
+            audit_logs { bigint id PK
+            bigint user_id FK
+            varchar action
+            varchar resource_type }
+            audit_logs_critical { bigint id PK
+            bigint user_id FK
+            varchar action
+            varchar resource_type
+            json details }
+        </div>
+    </div>
+
+</div>
+<div class="ft">SuperApp ERD Details · 20 Modules · 106 Entities · Generated 2026-05-30</div>
+<script>mermaid.initialize({
+    startOnLoad: true,
+    theme: 'dark',
+    themeVariables: {
+        primaryColor: '#1a2a4a',
+        primaryTextColor: '#e8e8f0',
+        primaryBorderColor: '#4f8eff',
+        lineColor: '#4f8eff',
+        fontSize: '13px'
+    }
+});</script>
+</body>
+</html>

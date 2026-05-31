@@ -1,0 +1,20 @@
+package org.example.supperapp.module.payment.entity;
+
+import jakarta.persistence.*;
+import lombok.*;
+import java.time.LocalDateTime;
+
+@Entity @Table(name = "webhook_events", uniqueConstraints = {
+    @UniqueConstraint(name = "uk_webhook_provider_ext", columnNames = {"provider", "external_id"})
+})
+@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
+public class WebhookEvent {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Long id;
+    @Column(nullable = false, length = 20) private String provider;
+    @Column(name = "external_id", nullable = false, length = 100) private String externalId;
+    @Column(name = "event_type", length = 50) private String eventType;
+    @Column(name = "payload_json", columnDefinition = "JSON") private String payloadJson;
+    @Column(nullable = false) @Builder.Default private Boolean processed = false;
+    @Column(name = "created_at") private LocalDateTime createdAt;
+    @PrePersist protected void onCreate() { if (createdAt == null) createdAt = LocalDateTime.now(); }
+}

@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>SuperApp — Sơ Đồ Hoạt Động</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+          rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f0f1a;
+            --card: #1a1a2e;
+            --border: #2a2a45;
+            --text: #e8e8f0;
+            --dim: #8888a8;
+            --blue: #4f8eff;
+            --purple: #8b5cf6;
+            --green: #22c55e;
+            --orange: #f59e0b;
+            --grad1: linear-gradient(135deg, #4f8eff, #8b5cf6)
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text)
+        }
+
+        .hd {
+            padding: 30px 40px;
+            text-align: center;
+            background: linear-gradient(180deg, #1a1a30, var(--bg));
+            border-bottom: 1px solid var(--border)
+        }
+
+        .hd h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            background: var(--grad1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text
+        }
+
+        .hd p {
+            color: var(--dim);
+            font-size: .9rem;
+            margin-top: 6px
+        }
+
+        .hd a {
+            color: var(--blue);
+            text-decoration: none;
+            font-size: .85rem
+        }
+
+        .ct {
+            padding: 30px 50px;
+            max-width: 1300px;
+            margin: 0 auto
+        }
+
+        .st {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin: 28px 0 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .st::before {
+            content: '';
+            width: 4px;
+            height: 22px;
+            background: var(--grad1);
+            border-radius: 2px
+        }
+
+        .db {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 24px;
+            overflow-x: auto;
+            transition: border-color .3s
+        }
+
+        .db:hover {
+            border-color: var(--blue)
+        }
+
+        .mermaid {
+            display: flex;
+            justify-content: center
+        }
+
+        .desc {
+            color: var(--dim);
+            font-size: .83rem;
+            margin-bottom: 14px;
+            line-height: 1.6
+        }
+
+        .note {
+            background: rgba(79, 142, 255, .08);
+            border-left: 3px solid var(--blue);
+            padding: 12px 16px;
+            border-radius: 0 8px 8px 0;
+            margin: 12px 0 20px;
+            font-size: .82rem;
+            color: var(--dim)
+        }
+
+        .ft {
+            text-align: center;
+            padding: 24px;
+            color: var(--dim);
+            font-size: .75rem;
+            border-top: 1px solid var(--border)
+        }
+    </style>
+</head>
+<body>
+<div class="hd">
+    <h1>🔄 Sơ Đồ Hoạt Động — Business Flows</h1>
+    <p>Luồng nghiệp vụ chính của hệ thống SuperApp · <a href="erd_module_overview.html">← Quay lại Tổng Quan</a></p>
+</div>
+<div class="ct">
+
+    <div class="st">1. Luồng Mua Hàng E-Commerce</div>
+    <p class="desc">Toàn bộ quy trình từ duyệt sản phẩm đến hoàn tất đơn hàng, bao gồm áp dụng voucher và đa phương thức
+        thanh toán.</p>
+    <div class="db">
+        <div class="mermaid">
+            flowchart TD
+            A["🔍 Duyệt sản phẩm"] --> B["🛒 Thêm vào giỏ hàng"]
+            B --> C["📋 Checkout"]
+            C --> D{"🎫 Áp dụng Voucher?"}
+            D -->|Có| E["Validate Voucher"]
+            D -->|Không| F["Chọn phương thức thanh toán"]
+            E --> F
+            F --> G{"💳 Phương thức"}
+            G -->|Wallet| H["Trừ số dư ví"]
+            G -->|VNPay/MoMo| I["Redirect Gateway"]
+            G -->|COD| J["Thanh toán khi nhận"]
+            I --> K["Webhook Callback"]
+            H --> L["✅ Tạo đơn hàng"]
+            K --> L
+            J --> L
+            L --> M["📢 Thông báo Merchant"]
+            M --> N["Merchant xác nhận"]
+            N --> O["📦 Đóng gói & Giao hàng"]
+            O --> P["🚚 Đang giao"]
+            P --> Q["✅ Hoàn tất"]
+            Q --> R["⭐ Đánh giá sản phẩm"]
+            style A fill:#1a3a2a,stroke:#22c55e
+            style L fill:#1a2a4a,stroke:#4f8eff
+            style Q fill:#1a3a2a,stroke:#22c55e
+        </div>
+    </div>
+    <div class="note">
+        <strong>Modules tham gia:</strong> catalog → cart → promotion → order → payment → wallet → notification →
+        merchant → review<br>
+        <strong>Idempotency:</strong> orders.idempotency_key đảm bảo không tạo đơn trùng khi retry.<br>
+        <strong>Snapshot:</strong> order_items lưu product_name + unit_price tại thời điểm đặt hàng.
+    </div>
+
+    <div class="st">2. Luồng Đặt Đồ Ăn</div>
+    <p class="desc">Quy trình đặt đồ ăn từ chọn nhà hàng đến giao hàng, bao gồm đặt nhóm và tùy chọn món.</p>
+    <div class="db">
+        <div class="mermaid">
+            flowchart TD
+            A["🍜 Duyệt nhà hàng"] --> B["📖 Xem menu"]
+            B --> C["🍕 Chọn món + Tùy chọn"]
+            C --> D{"👥 Đặt nhóm?"}
+            D -->|Có| E["Tạo group order + share join_code"]
+            D -->|Không| F["Xác nhận đơn"]
+            E --> E1["Thành viên chọn món"] --> F
+            F --> G["💳 Thanh toán"]
+            G --> H["🏪 Nhà hàng nhận đơn"]
+            H --> I["👨‍🍳 Chuẩn bị món"]
+            I --> J["📡 Dispatch tài xế"]
+            J --> K["🏍️ Tài xế đến nhà hàng"]
+            K --> L["📦 Lấy đồ ăn"]
+            L --> M["🚀 Đang giao"]
+            M --> N["✅ Giao thành công"]
+            N --> O["⭐ Đánh giá"]
+            style A fill:#3a2a1a,stroke:#f59e0b
+            style N fill:#1a3a2a,stroke:#22c55e
+        </div>
+    </div>
+    <div class="note">
+        <strong>Modules tham gia:</strong> food → payment → driver → notification → review<br>
+        <strong>Group Order:</strong> group_food_orders cho phép nhiều người chọn món chung qua join_code.<br>
+        <strong>Menu Options:</strong> menu_options → menu_option_values cho tùy chọn Size/Topping.
+    </div>
+
+    <div class="st">3. Luồng Đặt Xe</div>
+    <p class="desc">Booking xe với multi-stop, surge pricing, GPS tracking realtime và đánh giá.</p>
+    <div class="db">
+        <div class="mermaid">
+            flowchart TD
+            A["📍 Chọn điểm đón & đích"] --> B{"🛑 Thêm điểm dừng?"}
+            B -->|Có| C["Thêm ride_stops"]
+            B -->|Không| D["💰 Ước tính giá"]
+            C --> D
+            D --> E{"📈 Surge giờ cao điểm?"}
+            E -->|Có| F["Hiển thị surge_multiplier"]
+            E -->|Không| G["Xác nhận đặt xe"]
+            F --> G
+            G --> H["📡 Broadcast đến tài xế gần"]
+            H --> I["🏍️ Tài xế chấp nhận"]
+            I --> J["🚗 Tài xế đến đón"]
+            J --> K["📍 GPS tracking realtime"]
+            K --> L["🏁 Đến nơi"]
+            L --> M["💳 Thanh toán"]
+            M --> N["⭐ Đánh giá tài xế"]
+            style A fill:#3a1a1a,stroke:#ef4444
+            style L fill:#1a3a2a,stroke:#22c55e
+        </div>
+    </div>
+    <div class="note">
+        <strong>Modules tham gia:</strong> ride → driver → payment → wallet → notification<br>
+        <strong>Tracking:</strong> ride_locations ghi GPS mỗi vài giây. driver_location_history lưu lịch sử.<br>
+        <strong>Dispatch:</strong> driver_jobs với type=RIDE, status flow: OFFERED→ACCEPTED→ARRIVED→PICKED_UP→DELIVERED.
+    </div>
+
+    <div class="st">4. Luồng Ví Điện Tử & Thanh Toán</div>
+    <p class="desc">Nạp tiền, thanh toán, chuyển khoản P2P qua QR code với optimistic locking chống race condition.</p>
+    <div class="db">
+        <div class="mermaid">
+            flowchart TD
+            A["👤 User"] --> B{"🔀 Hành động"}
+            B -->|Nạp tiền| C["Chọn số tiền"]
+            C --> D["💳 Payment Gateway"]
+            D --> E["Webhook xác nhận"]
+            E --> F["➕ Cộng balance + tạo wallet_transaction TOPUP"]
+            B -->|Thanh toán| G["Kiểm tra balance"]
+            G --> H{"💰 Đủ tiền?"}
+            H -->|Có| I["➖ Trừ balance + wallet_transaction PAYMENT"]
+            H -->|Không| J["↩️ Redirect nạp tiền"]
+            J --> C
+            B -->|Chuyển khoản| K["📱 Scan QR / Nhập ID"]
+            K --> L["Xác minh người nhận"]
+            L --> M["TRANSFER_OUT + TRANSFER_IN"]
+            I --> N["✅ Cập nhật balance_after"]
+            M --> N
+            F --> N
+            style F fill:#1a3a2a,stroke:#22c55e
+            style N fill:#1a2a4a,stroke:#4f8eff
+        </div>
+    </div>
+    <div class="note">
+        <strong>Modules tham gia:</strong> wallet → payment → notification<br>
+        <strong>Optimistic Lock:</strong> wallets.version (@Version) đảm bảo an toàn khi concurrent update balance.<br>
+        <strong>QR Transfer:</strong> wallet_qr_tokens tạo token tạm thời với amount + expires_at.<br>
+        <strong>Giới hạn:</strong> wallet_limits theo KYC tier (BASIC/VERIFIED/PREMIUM).
+    </div>
+
+    <div class="st">5. Luồng Flash Sale</div>
+    <p class="desc">Mua hàng flash sale với stock quản lý qua Redis để xử lý concurrent traffic cao.</p>
+    <div class="db">
+        <div class="mermaid">
+            flowchart TD
+            A["🔥 Flash Sale bắt đầu"] --> B["User xem flash_sale_items"]
+            B --> C["Nhấn Mua Ngay"]
+            C --> D["📡 Redis: DECR stock"]
+            D --> E{"Stock > 0?"}
+            E -->|Có| F["Lock slot thành công"]
+            E -->|Không| G["❌ Hết hàng"]
+            F --> H["Tạo đơn hàng"]
+            H --> I["💳 Thanh toán trong 15 phút"]
+            I --> J{"Thanh toán OK?"}
+            J -->|Có| K["✅ Đơn hàng xác nhận"]
+            J -->|Không| L["↩️ Rollback Redis stock"]
+            L --> M["❌ Hủy đơn"]
+            K --> N["📢 Thông báo"]
+            style A fill:#3a2a1a,stroke:#f59e0b
+            style K fill:#1a3a2a,stroke:#22c55e
+            style G fill:#3a1a1a,stroke:#ef4444
+        </div>
+    </div>
+    <div class="note">
+        <strong>Modules tham gia:</strong> promotion → catalog → order → payment → notification<br>
+        <strong>Redis:</strong> Stock được cache trong Redis để atomic DECR, tránh DB bottleneck.<br>
+        <strong>Rollback:</strong> Nếu thanh toán thất bại trong timeout, stock trả lại Redis và DB.
+    </div>
+
+    <div class="st">6. Luồng Đăng Ký & Xác Thực</div>
+    <p class="desc">Đăng ký tài khoản, xác thực OTP, đăng nhập OAuth, quản lý 2FA.</p>
+    <div class="db">
+        <div class="mermaid">
+            flowchart TD
+            A["👤 Người dùng mới"] --> B{"📱 Phương thức"}
+            B -->|Email/Phone| C["Nhập thông tin"]
+            B -->|Google OAuth| D["Redirect Google"]
+            C --> E["Gửi OTP qua SMS/Email"]
+            E --> F["Nhập mã OTP"]
+            F --> G{"✅ OTP hợp lệ?"}
+            G -->|Có| H["Tạo User + UserProfile"]
+            G -->|Không| I["❌ Thử lại"]
+            D --> J["Callback với provider_user_id"]
+            J --> K["Tạo/Liên kết oauth_accounts"]
+            K --> H
+            H --> L["Cấp refresh_token + JWT"]
+            L --> M["Tạo user_session"]
+            M --> N{"🔐 Bật 2FA?"}
+            N -->|Có| O["Tạo TOTP secret (user_2fa)"]
+            N -->|Không| P["✅ Đăng nhập thành công"]
+            O --> P
+            style H fill:#1a2a4a,stroke:#4f8eff
+            style P fill:#1a3a2a,stroke:#22c55e
+        </div>
+    </div>
+    <div class="note">
+        <strong>Modules tham gia:</strong> identity → session → user<br>
+        <strong>RBAC:</strong> User được gán roles (USER/MERCHANT/DRIVER/ADMIN) với permissions cụ thể.<br>
+        <strong>Login Attempt:</strong> login_attempts ghi nhận mọi lần đăng nhập để phát hiện brute force.
+    </div>
+
+</div>
+<div class="ft">SuperApp Activity Diagrams · 6 Business Flows · Generated 2026-05-30</div>
+<script>mermaid.initialize({
+    startOnLoad: true,
+    theme: 'dark',
+    themeVariables: {
+        primaryColor: '#1a2a4a',
+        primaryTextColor: '#e8e8f0',
+        primaryBorderColor: '#4f8eff',
+        lineColor: '#4f8eff',
+        fontSize: '13px'
+    },
+    flowchart: {curve: 'basis', padding: 15}
+});</script>
+</body>
+</html>
