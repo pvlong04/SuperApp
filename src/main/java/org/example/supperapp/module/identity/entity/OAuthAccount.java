@@ -2,6 +2,8 @@ package org.example.supperapp.module.identity.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import org.example.supperapp.module.identity.enums.OAuthProvider;
 
 import java.time.LocalDateTime;
@@ -15,28 +17,29 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class OAuthAccount {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
-    private User user;
+    User user;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
-    private OAuthProvider provider;
+    OAuthProvider provider;
 
     @Column(name = "provider_user_id", nullable = false)
-    private String providerUserId;
+    String providerUserId;
 
     @Column(name = "access_token", columnDefinition = "TEXT")
-    private String accessToken;
+    String accessToken;
 
     @Column(name = "created_at")
-    private LocalDateTime createdAt;
+    LocalDateTime createdAt;
 
     @PrePersist
     protected void onCreate() {
@@ -45,3 +48,8 @@ public class OAuthAccount {
         }
     }
 }
+
+
+
+
+

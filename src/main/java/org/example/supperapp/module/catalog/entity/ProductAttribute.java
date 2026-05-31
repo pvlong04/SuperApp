@@ -2,7 +2,8 @@ package org.example.supperapp.module.catalog.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 @Entity
 @Table(name = "product_attributes", indexes = {
         @Index(name = "idx_product_attrs_product", columnList = "product_id")
@@ -12,18 +13,24 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class ProductAttribute {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
 
     @Column(name = "product_id", nullable = false)
-    private Long productId;
+    Long productId;
 
     @Column(name = "attr_name", nullable = false, length = 100)
-    private String attrName;
+    String attrName;
 
     @Column(name = "attr_value", nullable = false, length = 500)
-    private String attrValue;
+    String attrValue;
 }
+
+
+
+
+

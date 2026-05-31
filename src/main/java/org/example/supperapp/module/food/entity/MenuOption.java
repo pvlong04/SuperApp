@@ -2,7 +2,8 @@ package org.example.supperapp.module.food.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 @Entity
 @Table(name = "menu_options", indexes = {@Index(name = "idx_menu_options_item", columnList = "menu_item_id")})
 @Getter
@@ -10,18 +11,24 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class MenuOption {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
     @Column(name = "menu_item_id", nullable = false)
-    private Long menuItemId;
+    Long menuItemId;
     @Column(nullable = false, length = 100)
-    private String name;
+    String name;
     @Column(nullable = false)
     @Builder.Default
-    private Boolean required = false;
+    Boolean required = false;
     @Column(name = "max_select")
     @Builder.Default
-    private Integer maxSelect = 1;
+    Integer maxSelect = 1;
 }
+
+
+
+
+

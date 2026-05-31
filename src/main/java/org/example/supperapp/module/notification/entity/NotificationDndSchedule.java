@@ -2,7 +2,8 @@ package org.example.supperapp.module.notification.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import java.time.LocalTime;
 
 @Entity
@@ -12,17 +13,23 @@ import java.time.LocalTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class NotificationDndSchedule {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
     @Column(name = "user_id", nullable = false, unique = true)
-    private Long userId;
+    Long userId;
     @Column(name = "start_time")
-    private LocalTime startTime;
+    LocalTime startTime;
     @Column(name = "end_time")
-    private LocalTime endTime;
+    LocalTime endTime;
     @Column(nullable = false)
     @Builder.Default
-    private Boolean enabled = false;
+    Boolean enabled = false;
 }
+
+
+
+
+

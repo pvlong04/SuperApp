@@ -2,7 +2,8 @@ package org.example.supperapp.module.food.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
@@ -14,15 +15,16 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 @IdClass(RestaurantFavorite.RestaurantFavoriteId.class)
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class RestaurantFavorite {
     @Id
     @Column(name = "user_id")
-    private Long userId;
+    Long userId;
     @Id
     @Column(name = "restaurant_id")
-    private Long restaurantId;
+    Long restaurantId;
     @Column(name = "created_at")
-    private LocalDateTime createdAt;
+    LocalDateTime createdAt;
 
     @PrePersist
     protected void onCreate() {
@@ -35,7 +37,12 @@ public class RestaurantFavorite {
     @AllArgsConstructor
     @EqualsAndHashCode
     public static class RestaurantFavoriteId implements Serializable {
-        private Long userId;
-        private Long restaurantId;
+        Long userId;
+        Long restaurantId;
     }
 }
+
+
+
+
+

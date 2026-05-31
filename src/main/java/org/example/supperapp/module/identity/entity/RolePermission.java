@@ -2,7 +2,8 @@ package org.example.supperapp.module.identity.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import java.io.Serializable;
 
 @Entity
@@ -13,23 +14,24 @@ import java.io.Serializable;
 @AllArgsConstructor
 @Builder
 @IdClass(RolePermission.RolePermissionId.class)
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class RolePermission {
 
     @Id
     @Column(name = "role_id")
-    private Long roleId;
+    Long roleId;
 
     @Id
     @Column(name = "permission_id")
-    private Long permissionId;
+    Long permissionId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "role_id", insertable = false, updatable = false)
-    private Role role;
+    Role role;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "permission_id", insertable = false, updatable = false)
-    private Permission permission;
+    Permission permission;
 
     @Getter
     @Setter
@@ -37,7 +39,12 @@ public class RolePermission {
     @AllArgsConstructor
     @EqualsAndHashCode
     public static class RolePermissionId implements Serializable {
-        private Long roleId;
-        private Long permissionId;
+        Long roleId;
+        Long permissionId;
     }
 }
+
+
+
+
+

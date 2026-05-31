@@ -2,7 +2,8 @@ package org.example.supperapp.module.admin.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import java.time.LocalDateTime;
 
 @Entity
@@ -12,22 +13,23 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class AdminSetting {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
     @Column(name = "setting_key", nullable = false, unique = true, length = 100)
-    private String settingKey;
+    String settingKey;
     @Column(name = "setting_value", nullable = false, columnDefinition = "TEXT")
-    private String settingValue;
+    String settingValue;
     @Column(name = "data_type", length = 20)
-    private String dataType;
+    String dataType;
     @Column(length = 500)
-    private String description;
+    String description;
     @Column(name = "updated_by")
-    private Long updatedBy;
+    Long updatedBy;
     @Column(name = "updated_at")
-    private LocalDateTime updatedAt;
+    LocalDateTime updatedAt;
 
     @PrePersist
     @PreUpdate
@@ -35,3 +37,8 @@ public class AdminSetting {
         updatedAt = LocalDateTime.now();
     }
 }
+
+
+
+
+

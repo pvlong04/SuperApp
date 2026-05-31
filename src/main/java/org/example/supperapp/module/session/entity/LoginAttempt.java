@@ -2,7 +2,8 @@ package org.example.supperapp.module.session.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import java.time.LocalDateTime;
 
 @Entity
@@ -14,25 +15,26 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class LoginAttempt {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
 
     @Column(nullable = false)
-    private String identifier;
+    String identifier;
 
     @Column(name = "ip_address", length = 45)
-    private String ipAddress;
+    String ipAddress;
 
-    private Boolean success;
+    Boolean success;
 
     @Column(name = "failure_reason", length = 100)
-    private String failureReason;
+    String failureReason;
 
     @Column(name = "attempted_at", nullable = false)
-    private LocalDateTime attemptedAt;
+    LocalDateTime attemptedAt;
 
     @PrePersist
     protected void onCreate() {
@@ -41,3 +43,8 @@ public class LoginAttempt {
         }
     }
 }
+
+
+
+
+

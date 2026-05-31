@@ -2,7 +2,8 @@ package org.example.supperapp.module.session.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import java.time.LocalDateTime;
 
 @Entity
@@ -14,32 +15,33 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class UserSession {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
 
     @Column(name = "user_id", nullable = false)
-    private Long userId;
+    Long userId;
 
     @Column(name = "refresh_token_id")
-    private Long refreshTokenId;
+    Long refreshTokenId;
 
     @Column(name = "device_name", length = 100)
-    private String deviceName;
+    String deviceName;
 
     @Column(name = "device_type", length = 50)
-    private String deviceType;
+    String deviceType;
 
     @Column(name = "ip_address", length = 45)
-    private String ipAddress;
+    String ipAddress;
 
     @Column(name = "last_seen_at")
-    private LocalDateTime lastSeenAt;
+    LocalDateTime lastSeenAt;
 
     @Column(name = "created_at")
-    private LocalDateTime createdAt;
+    LocalDateTime createdAt;
 
     @PrePersist
     protected void onCreate() {
@@ -48,3 +50,8 @@ public class UserSession {
         }
     }
 }
+
+
+
+
+

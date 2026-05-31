@@ -2,7 +2,8 @@ package org.example.supperapp.module.merchant.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import java.math.BigDecimal;
 
 @Entity
@@ -14,28 +15,34 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class ShippingMethod {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
 
     @Column(name = "shop_id", nullable = false)
-    private Long shopId;
+    Long shopId;
 
     @Column(nullable = false, length = 100)
-    private String name;
+    String name;
 
     @Column(name = "base_fee", precision = 15, scale = 2)
-    private BigDecimal baseFee;
+    BigDecimal baseFee;
 
     @Column(name = "free_threshold", precision = 15, scale = 2)
-    private BigDecimal freeThreshold;
+    BigDecimal freeThreshold;
 
     @Column(name = "estimated_days")
-    private Integer estimatedDays;
+    Integer estimatedDays;
 
     @Column(name = "is_active", nullable = false)
     @Builder.Default
-    private Boolean isActive = true;
+    Boolean isActive = true;
 }
+
+
+
+
+

@@ -2,6 +2,8 @@ package org.example.supperapp.module.chat.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import org.example.supperapp.module.chat.enums.MessageType;
 
 import java.time.LocalDateTime;
@@ -16,30 +18,36 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class Message {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
     @Column(name = "conversation_id", nullable = false)
-    private Long conversationId;
+    Long conversationId;
     @Column(name = "sender_id", nullable = false)
-    private Long senderId;
+    Long senderId;
     @Column(columnDefinition = "TEXT")
-    private String content;
+    String content;
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
     @Builder.Default
-    private MessageType type = MessageType.TEXT;
+    MessageType type = MessageType.TEXT;
     @Column(nullable = false)
     @Builder.Default
-    private Boolean recalled = false;
+    Boolean recalled = false;
     @Column(name = "recalled_at")
-    private LocalDateTime recalledAt;
+    LocalDateTime recalledAt;
     @Column(name = "created_at")
-    private LocalDateTime createdAt;
+    LocalDateTime createdAt;
 
     @PrePersist
     protected void onCreate() {
         if (createdAt == null) createdAt = LocalDateTime.now();
     }
 }
+
+
+
+
+

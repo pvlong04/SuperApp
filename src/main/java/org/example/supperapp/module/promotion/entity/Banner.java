@@ -2,11 +2,14 @@ package org.example.supperapp.module.promotion.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import org.example.supperapp.module.promotion.enums.BannerPlacement;
 import java.time.LocalDateTime;
 
 @Entity @Table(name = "banners")
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class Banner {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Long id;
     @Column(length = 200) private String title;
@@ -20,3 +23,8 @@ public class Banner {
     @Column(name = "created_at") private LocalDateTime createdAt;
     @PrePersist protected void onCreate() { if (createdAt == null) createdAt = LocalDateTime.now(); }
 }
+
+
+
+
+

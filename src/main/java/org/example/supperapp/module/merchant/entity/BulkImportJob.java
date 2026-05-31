@@ -2,6 +2,8 @@ package org.example.supperapp.module.merchant.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import org.example.supperapp.module.merchant.enums.ImportJobStatus;
 
 import java.time.LocalDateTime;
@@ -15,41 +17,42 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class BulkImportJob {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
 
     @Column(name = "merchant_id", nullable = false)
-    private Long merchantId;
+    Long merchantId;
 
     @Column(name = "file_url", nullable = false, length = 500)
-    private String fileUrl;
+    String fileUrl;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 15)
-    private ImportJobStatus status;
+    ImportJobStatus status;
 
     @Column(name = "total_rows")
-    private Integer totalRows;
+    Integer totalRows;
 
     @Column(name = "success_count")
     @Builder.Default
-    private Integer successCount = 0;
+    Integer successCount = 0;
 
     @Column(name = "error_count")
     @Builder.Default
-    private Integer errorCount = 0;
+    Integer errorCount = 0;
 
     @Column(name = "error_detail_json", columnDefinition = "JSON")
-    private String errorDetailJson;
+    String errorDetailJson;
 
     @Column(name = "created_at")
-    private LocalDateTime createdAt;
+    LocalDateTime createdAt;
 
     @Column(name = "completed_at")
-    private LocalDateTime completedAt;
+    LocalDateTime completedAt;
 
     @PrePersist
     protected void onCreate() {
@@ -58,3 +61,8 @@ public class BulkImportJob {
         }
     }
 }
+
+
+
+
+

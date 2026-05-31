@@ -2,6 +2,8 @@ package org.example.supperapp.module.review.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import org.example.supperapp.module.review.enums.ReviewStatus;
 import java.time.LocalDateTime;
 
@@ -11,6 +13,7 @@ import java.time.LocalDateTime;
     @Index(name = "idx_reviews_user", columnList = "user_id")
 })
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class Review {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Long id;
     @Column(name = "user_id", nullable = false) private Long userId;
@@ -24,3 +27,8 @@ public class Review {
     @Column(name = "created_at") private LocalDateTime createdAt;
     @PrePersist protected void onCreate() { if (createdAt == null) createdAt = LocalDateTime.now(); }
 }
+
+
+
+
+

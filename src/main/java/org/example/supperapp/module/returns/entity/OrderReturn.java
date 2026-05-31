@@ -2,6 +2,8 @@ package org.example.supperapp.module.returns.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import org.example.supperapp.common.audit.BaseEntity;
 import org.example.supperapp.module.returns.enums.ReturnStatus;
 
@@ -17,22 +19,28 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class OrderReturn extends BaseEntity {
 
     @Column(name = "order_id", nullable = false)
-    private Long orderId;
+    Long orderId;
 
     @Column(name = "user_id", nullable = false)
-    private Long userId;
+    Long userId;
 
     @Column(nullable = false, length = 500)
-    private String reason;
+    String reason;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
     @Builder.Default
-    private ReturnStatus status = ReturnStatus.PENDING;
+    ReturnStatus status = ReturnStatus.PENDING;
 
     @Column(name = "refund_amount", precision = 15, scale = 2)
-    private BigDecimal refundAmount;
+    BigDecimal refundAmount;
 }
+
+
+
+
+

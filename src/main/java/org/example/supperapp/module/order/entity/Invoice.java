@@ -2,7 +2,8 @@ package org.example.supperapp.module.order.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import java.time.LocalDateTime;
 
 @Entity
@@ -12,21 +13,27 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class Invoice {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
 
     @Column(name = "order_id", nullable = false, unique = true)
-    private Long orderId;
+    Long orderId;
 
     @Column(name = "invoice_number", nullable = false, unique = true, length = 30)
-    private String invoiceNumber;
+    String invoiceNumber;
 
     @Column(name = "file_url", length = 500)
-    private String fileUrl;
+    String fileUrl;
 
     @Column(name = "generated_at")
-    private LocalDateTime generatedAt;
+    LocalDateTime generatedAt;
 }
+
+
+
+
+

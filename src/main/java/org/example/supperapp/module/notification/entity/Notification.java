@@ -2,7 +2,8 @@ package org.example.supperapp.module.notification.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import java.time.LocalDateTime;
 
 @Entity
@@ -15,32 +16,38 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class Notification {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
     @Column(name = "user_id", nullable = false)
-    private Long userId;
+    Long userId;
     @Column(nullable = false, length = 200)
-    private String title;
+    String title;
     @Column(nullable = false, columnDefinition = "TEXT")
-    private String body;
+    String body;
     @Column(length = 50)
-    private String category;
+    String category;
     @Column(name = "ref_type", length = 50)
-    private String refType;
+    String refType;
     @Column(name = "ref_id")
-    private Long refId;
+    Long refId;
     @Column(name = "is_read", nullable = false)
     @Builder.Default
-    private Boolean isRead = false;
+    Boolean isRead = false;
     @Column(name = "read_at")
-    private LocalDateTime readAt;
+    LocalDateTime readAt;
     @Column(name = "created_at")
-    private LocalDateTime createdAt;
+    LocalDateTime createdAt;
 
     @PrePersist
     protected void onCreate() {
         if (createdAt == null) createdAt = LocalDateTime.now();
     }
 }
+
+
+
+
+

@@ -2,7 +2,8 @@ package org.example.supperapp.module.ride.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -15,27 +16,33 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class RideStop {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
 
     @Column(name = "ride_id", nullable = false)
-    private Long rideId;
+    Long rideId;
 
     @Column(name = "stop_order", nullable = false)
-    private Integer stopOrder;
+    Integer stopOrder;
 
     @Column(length = 500)
-    private String address;
+    String address;
 
     @Column(precision = 10, scale = 7)
-    private BigDecimal latitude;
+    BigDecimal latitude;
 
     @Column(precision = 10, scale = 7)
-    private BigDecimal longitude;
+    BigDecimal longitude;
 
     @Column(name = "arrived_at")
-    private LocalDateTime arrivedAt;
+    LocalDateTime arrivedAt;
 }
+
+
+
+
+

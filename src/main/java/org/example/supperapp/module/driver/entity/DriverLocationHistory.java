@@ -2,7 +2,8 @@ package org.example.supperapp.module.driver.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -17,27 +18,33 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class DriverLocationHistory {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
 
     @Column(name = "driver_id", nullable = false)
-    private Long driverId;
+    Long driverId;
 
     @Column(nullable = false, precision = 10, scale = 7)
-    private BigDecimal latitude;
+    BigDecimal latitude;
 
     @Column(nullable = false, precision = 10, scale = 7)
-    private BigDecimal longitude;
+    BigDecimal longitude;
 
     @Column(precision = 5, scale = 1)
-    private BigDecimal speed;
+    BigDecimal speed;
 
     @Column(precision = 5, scale = 1)
-    private BigDecimal heading;
+    BigDecimal heading;
 
     @Column(name = "recorded_at", nullable = false)
-    private LocalDateTime recordedAt;
+    LocalDateTime recordedAt;
 }
+
+
+
+
+

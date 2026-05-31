@@ -2,6 +2,8 @@ package org.example.supperapp.module.food.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import org.example.supperapp.module.food.enums.DiscountType;
 
 import java.math.BigDecimal;
@@ -14,26 +16,32 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class FoodPromotion {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
     @Column(name = "restaurant_id", nullable = false)
-    private Long restaurantId;
+    Long restaurantId;
     @Column(length = 200)
-    private String title;
+    String title;
     @Enumerated(EnumType.STRING)
     @Column(name = "discount_type", length = 10)
-    private DiscountType discountType;
+    DiscountType discountType;
     @Column(name = "discount_value", precision = 15, scale = 2)
-    private BigDecimal discountValue;
+    BigDecimal discountValue;
     @Column(name = "min_order", precision = 15, scale = 2)
-    private BigDecimal minOrder;
+    BigDecimal minOrder;
     @Column(name = "start_at")
-    private LocalDateTime startAt;
+    LocalDateTime startAt;
     @Column(name = "end_at")
-    private LocalDateTime endAt;
+    LocalDateTime endAt;
     @Column(name = "is_active", nullable = false)
     @Builder.Default
-    private Boolean isActive = true;
+    Boolean isActive = true;
 }
+
+
+
+
+

@@ -2,6 +2,8 @@ package org.example.supperapp.module.payment.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import org.example.supperapp.module.payment.enums.TransactionStatus;
 import org.example.supperapp.module.payment.enums.TransactionType;
 import java.math.BigDecimal;
@@ -9,6 +11,7 @@ import java.time.LocalDateTime;
 
 @Entity @Table(name = "transactions", indexes = {@Index(name = "idx_transactions_payment", columnList = "payment_id")})
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class Transaction {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Long id;
     @Column(name = "payment_id", nullable = false) private Long paymentId;
@@ -19,3 +22,8 @@ public class Transaction {
     @Column(name = "created_at") private LocalDateTime createdAt;
     @PrePersist protected void onCreate() { if (createdAt == null) createdAt = LocalDateTime.now(); }
 }
+
+
+
+
+

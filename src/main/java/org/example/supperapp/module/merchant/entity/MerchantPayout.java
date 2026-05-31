@@ -2,6 +2,8 @@ package org.example.supperapp.module.merchant.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import org.example.supperapp.module.merchant.enums.PayoutStatus;
 
 import java.math.BigDecimal;
@@ -16,28 +18,34 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class MerchantPayout {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
 
     @Column(name = "merchant_id", nullable = false)
-    private Long merchantId;
+    Long merchantId;
 
     @Column(nullable = false, precision = 15, scale = 2)
-    private BigDecimal amount;
+    BigDecimal amount;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 15)
-    private PayoutStatus status;
+    PayoutStatus status;
 
     @Column(name = "bank_reference", length = 100)
-    private String bankReference;
+    String bankReference;
 
     @Column(name = "requested_at")
-    private LocalDateTime requestedAt;
+    LocalDateTime requestedAt;
 
     @Column(name = "completed_at")
-    private LocalDateTime completedAt;
+    LocalDateTime completedAt;
 }
+
+
+
+
+

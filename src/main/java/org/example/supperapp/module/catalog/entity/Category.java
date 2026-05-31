@@ -2,7 +2,8 @@ package org.example.supperapp.module.catalog.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import java.time.LocalDateTime;
 
 @Entity
@@ -14,38 +15,39 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class Category {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
 
     @Column(nullable = false, length = 100)
-    private String name;
+    String name;
 
     @Column(unique = true, length = 100)
-    private String slug;
+    String slug;
 
     @Column(name = "parent_id")
-    private Long parentId;
+    Long parentId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "parent_id", insertable = false, updatable = false)
-    private Category parent;
+    Category parent;
 
     @Column(name = "icon_url", length = 500)
-    private String iconUrl;
+    String iconUrl;
 
     @Column(name = "sort_order")
     @Builder.Default
-    private Integer sortOrder = 0;
+    Integer sortOrder = 0;
 
     @Column(name = "is_active", nullable = false)
     @Builder.Default
-    private Boolean isActive = true;
+    Boolean isActive = true;
 
     @Column(name = "created_at")
-    private LocalDateTime createdAt;
+    LocalDateTime createdAt;
 
     @PrePersist
     protected void onCreate() {
@@ -54,3 +56,8 @@ public class Category {
         }
     }
 }
+
+
+
+
+

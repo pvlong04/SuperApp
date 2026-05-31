@@ -2,7 +2,8 @@ package org.example.supperapp.module.catalog.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
@@ -14,18 +15,19 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 @IdClass(ShopFollower.ShopFollowerId.class)
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class ShopFollower {
 
     @Id
     @Column(name = "user_id")
-    private Long userId;
+    Long userId;
 
     @Id
     @Column(name = "shop_id")
-    private Long shopId;
+    Long shopId;
 
     @Column(name = "created_at")
-    private LocalDateTime createdAt;
+    LocalDateTime createdAt;
 
     @PrePersist
     protected void onCreate() {
@@ -40,7 +42,12 @@ public class ShopFollower {
     @AllArgsConstructor
     @EqualsAndHashCode
     public static class ShopFollowerId implements Serializable {
-        private Long userId;
-        private Long shopId;
+        Long userId;
+        Long shopId;
     }
 }
+
+
+
+
+

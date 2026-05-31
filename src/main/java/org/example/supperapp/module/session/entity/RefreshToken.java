@@ -2,7 +2,8 @@ package org.example.supperapp.module.session.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import java.time.LocalDateTime;
 
 @Entity
@@ -15,33 +16,34 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class RefreshToken {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
 
     @Column(name = "user_id", nullable = false)
-    private Long userId;
+    Long userId;
 
     @Column(name = "token_hash", nullable = false, unique = true)
-    private String tokenHash;
+    String tokenHash;
 
     @Column(name = "device_info")
-    private String deviceInfo;
+    String deviceInfo;
 
     @Column(name = "ip_address", length = 45)
-    private String ipAddress;
+    String ipAddress;
 
     @Column(name = "expires_at", nullable = false)
-    private LocalDateTime expiresAt;
+    LocalDateTime expiresAt;
 
     @Column(nullable = false)
     @Builder.Default
-    private Boolean revoked = false;
+    Boolean revoked = false;
 
     @Column(name = "created_at")
-    private LocalDateTime createdAt;
+    LocalDateTime createdAt;
 
     @PrePersist
     protected void onCreate() {
@@ -50,3 +52,8 @@ public class RefreshToken {
         }
     }
 }
+
+
+
+
+

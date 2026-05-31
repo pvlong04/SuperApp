@@ -2,7 +2,8 @@ package org.example.supperapp.module.identity.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import java.time.LocalDateTime;
 
 @Entity
@@ -12,25 +13,26 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class User2FA {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
 
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false, unique = true)
-    private User user;
+    User user;
 
     @Column(name = "totp_secret_encrypted", nullable = false, length = 512)
-    private String totpSecretEncrypted;
+    String totpSecretEncrypted;
 
     @Column(nullable = false)
     @Builder.Default
-    private Boolean enabled = false;
+    Boolean enabled = false;
 
     @Column(name = "created_at")
-    private LocalDateTime createdAt;
+    LocalDateTime createdAt;
 
     @PrePersist
     protected void onCreate() {
@@ -39,3 +41,8 @@ public class User2FA {
         }
     }
 }
+
+
+
+
+

@@ -2,11 +2,14 @@ package org.example.supperapp.module.payment.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import org.example.supperapp.module.payment.enums.RetryStatus;
 import java.time.LocalDateTime;
 
 @Entity @Table(name = "payment_retries", indexes = {@Index(name = "idx_retries_payment", columnList = "payment_id")})
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class PaymentRetry {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Long id;
     @Column(name = "payment_id", nullable = false) private Long paymentId;
@@ -19,3 +22,8 @@ public class PaymentRetry {
     @Column(name = "created_at") private LocalDateTime createdAt;
     @PrePersist protected void onCreate() { if (createdAt == null) createdAt = LocalDateTime.now(); }
 }
+
+
+
+
+

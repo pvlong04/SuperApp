@@ -2,7 +2,8 @@ package org.example.supperapp.module.catalog.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import java.time.LocalDateTime;
 
 @Entity
@@ -14,24 +15,25 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class ProductImage {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
 
     @Column(name = "product_id", nullable = false)
-    private Long productId;
+    Long productId;
 
     @Column(name = "image_url", nullable = false, length = 500)
-    private String imageUrl;
+    String imageUrl;
 
     @Column(name = "sort_order")
     @Builder.Default
-    private Integer sortOrder = 0;
+    Integer sortOrder = 0;
 
     @Column(name = "created_at")
-    private LocalDateTime createdAt;
+    LocalDateTime createdAt;
 
     @PrePersist
     protected void onCreate() {
@@ -40,3 +42,8 @@ public class ProductImage {
         }
     }
 }
+
+
+
+
+

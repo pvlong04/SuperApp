@@ -2,11 +2,14 @@ package org.example.supperapp.module.ai.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import org.example.supperapp.module.ai.enums.FraudDecision;
 import java.time.LocalDateTime;
 
 @Entity @Table(name = "fraud_alerts", indexes = {@Index(name = "idx_fraud_alerts_user", columnList = "user_id")})
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class FraudAlert {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Long id;
     @Column(name = "user_id", nullable = false) private Long userId;
@@ -20,3 +23,8 @@ public class FraudAlert {
     @Column(name = "created_at") private LocalDateTime createdAt;
     @PrePersist protected void onCreate() { if (createdAt == null) createdAt = LocalDateTime.now(); }
 }
+
+
+
+
+

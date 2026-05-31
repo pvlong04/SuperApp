@@ -2,7 +2,8 @@ package org.example.supperapp.module.order.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import java.time.LocalDateTime;
 
 @Entity
@@ -12,29 +13,30 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class OrderHistory {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
 
     @Column(name = "order_id", nullable = false)
-    private Long orderId;
+    Long orderId;
 
     @Column(name = "from_status", length = 20)
-    private String fromStatus;
+    String fromStatus;
 
     @Column(name = "to_status", nullable = false, length = 20)
-    private String toStatus;
+    String toStatus;
 
     @Column(length = 500)
-    private String note;
+    String note;
 
     @Column(name = "actor_id")
-    private Long actorId;
+    Long actorId;
 
     @Column(name = "created_at")
-    private LocalDateTime createdAt;
+    LocalDateTime createdAt;
 
     @PrePersist
     protected void onCreate() {
@@ -43,3 +45,8 @@ public class OrderHistory {
         }
     }
 }
+
+
+
+
+

@@ -2,7 +2,8 @@ package org.example.supperapp.module.search.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import java.time.LocalDate;
 
 @Entity
@@ -12,15 +13,21 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class TrendingKeyword {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
     @Column(nullable = false, length = 300)
-    private String keyword;
+    String keyword;
     @Column(name = "search_count")
     @Builder.Default
-    private Integer searchCount = 0;
+    Integer searchCount = 0;
     @Column(name = "trending_date")
-    private LocalDate trendingDate;
+    LocalDate trendingDate;
 }
+
+
+
+
+

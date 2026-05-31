@@ -2,7 +2,8 @@ package org.example.supperapp.module.food.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 @Entity
 @Table(name = "cuisines")
 @Getter
@@ -10,14 +11,20 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class Cuisine {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
 
     @Column(nullable = false, unique = true, length = 100)
-    private String name;
+    String name;
 
     @Column(name = "icon_url", length = 500)
-    private String iconUrl;
+    String iconUrl;
 }
+
+
+
+
+

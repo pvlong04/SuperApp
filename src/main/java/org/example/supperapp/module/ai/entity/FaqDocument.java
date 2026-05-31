@@ -2,11 +2,14 @@ package org.example.supperapp.module.ai.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import org.example.supperapp.module.ai.enums.FaqDocumentStatus;
 import java.time.LocalDateTime;
 
 @Entity @Table(name = "faq_documents")
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class FaqDocument {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Long id;
     @Column(nullable = false, length = 300) private String title;
@@ -18,3 +21,8 @@ public class FaqDocument {
     @PrePersist protected void onCreate() { if (createdAt == null) createdAt = LocalDateTime.now(); updatedAt = LocalDateTime.now(); }
     @PreUpdate protected void onUpdate() { updatedAt = LocalDateTime.now(); }
 }
+
+
+
+
+

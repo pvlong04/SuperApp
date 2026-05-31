@@ -2,7 +2,8 @@ package org.example.supperapp.module.chat.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
@@ -14,15 +15,16 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 @IdClass(ChatBlock.ChatBlockId.class)
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class ChatBlock {
     @Id
     @Column(name = "blocker_id")
-    private Long blockerId;
+    Long blockerId;
     @Id
     @Column(name = "blocked_id")
-    private Long blockedId;
+    Long blockedId;
     @Column(name = "created_at")
-    private LocalDateTime createdAt;
+    LocalDateTime createdAt;
 
     @PrePersist
     protected void onCreate() {
@@ -35,7 +37,12 @@ public class ChatBlock {
     @AllArgsConstructor
     @EqualsAndHashCode
     public static class ChatBlockId implements Serializable {
-        private Long blockerId;
-        private Long blockedId;
+        Long blockerId;
+        Long blockedId;
     }
 }
+
+
+
+
+

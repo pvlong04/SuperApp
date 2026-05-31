@@ -2,7 +2,8 @@ package org.example.supperapp.module.identity.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 @Entity
 @Table(name = "roles")
 @Getter
@@ -10,15 +11,21 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class Role {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
 
     @Column(nullable = false, unique = true, length = 50)
-    private String name;
+    String name;
 
     @Column(length = 255)
-    private String description;
+    String description;
 }
+
+
+
+
+

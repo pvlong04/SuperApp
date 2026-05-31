@@ -2,6 +2,8 @@ package org.example.supperapp.module.food.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import org.example.supperapp.common.audit.BaseEntity;
 import org.example.supperapp.module.food.enums.FoodOrderStatus;
 
@@ -18,38 +20,44 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class FoodOrder extends BaseEntity {
     @Column(name = "user_id", nullable = false)
-    private Long userId;
+    Long userId;
     @Column(name = "restaurant_id", nullable = false)
-    private Long restaurantId;
+    Long restaurantId;
     @Column(name = "driver_id")
-    private Long driverId;
+    Long driverId;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 15)
-    private FoodOrderStatus status;
+    FoodOrderStatus status;
 
     @Column(precision = 15, scale = 2)
-    private BigDecimal subtotal;
+    BigDecimal subtotal;
     @Column(name = "delivery_fee", precision = 15, scale = 2)
-    private BigDecimal deliveryFee;
+    BigDecimal deliveryFee;
     @Column(name = "discount_amount", precision = 15, scale = 2)
     @Builder.Default
-    private BigDecimal discountAmount = BigDecimal.ZERO;
+    BigDecimal discountAmount = BigDecimal.ZERO;
     @Column(name = "total_amount", precision = 15, scale = 2)
-    private BigDecimal totalAmount;
+    BigDecimal totalAmount;
 
     @Column(name = "delivery_address", length = 500)
-    private String deliveryAddress;
+    String deliveryAddress;
     @Column(name = "delivery_lat", precision = 10, scale = 7)
-    private BigDecimal deliveryLat;
+    BigDecimal deliveryLat;
     @Column(name = "delivery_lng", precision = 10, scale = 7)
-    private BigDecimal deliveryLng;
+    BigDecimal deliveryLng;
     @Column(columnDefinition = "TEXT")
-    private String note;
+    String note;
     @Column(name = "cancel_reason", length = 500)
-    private String cancelReason;
+    String cancelReason;
     @Column(name = "idempotency_key", unique = true, length = 36)
-    private String idempotencyKey;
+    String idempotencyKey;
 }
+
+
+
+
+

@@ -2,6 +2,8 @@ package org.example.supperapp.module.driver.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import org.example.supperapp.module.driver.enums.IncentiveType;
 
 import java.math.BigDecimal;
@@ -14,35 +16,41 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class DriverIncentive {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
 
     @Column(nullable = false, length = 200)
-    private String name;
+    String name;
 
     @Column(columnDefinition = "TEXT")
-    private String description;
+    String description;
 
     @Enumerated(EnumType.STRING)
     @Column(length = 15)
-    private IncentiveType type;
+    IncentiveType type;
 
     @Column(name = "target_value", precision = 15, scale = 2)
-    private BigDecimal targetValue;
+    BigDecimal targetValue;
 
     @Column(name = "reward_amount", precision = 15, scale = 2)
-    private BigDecimal rewardAmount;
+    BigDecimal rewardAmount;
 
     @Column(name = "start_date")
-    private LocalDate startDate;
+    LocalDate startDate;
 
     @Column(name = "end_date")
-    private LocalDate endDate;
+    LocalDate endDate;
 
     @Column(name = "is_active", nullable = false)
     @Builder.Default
-    private Boolean isActive = true;
+    Boolean isActive = true;
 }
+
+
+
+
+

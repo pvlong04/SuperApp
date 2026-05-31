@@ -2,7 +2,8 @@ package org.example.supperapp.module.admin.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import java.time.LocalDateTime;
 
 @Entity
@@ -15,29 +16,35 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class AuditLog {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
     @Column(name = "user_id")
-    private Long userId;
+    Long userId;
     @Column(nullable = false, length = 100)
-    private String action;
+    String action;
     @Column(name = "entity_type", length = 50)
-    private String entityType;
+    String entityType;
     @Column(name = "entity_id")
-    private Long entityId;
+    Long entityId;
     @Column(name = "details_json", columnDefinition = "JSON")
-    private String detailsJson;
+    String detailsJson;
     @Column(name = "ip_address", length = 45)
-    private String ipAddress;
+    String ipAddress;
     @Column(name = "user_agent", length = 500)
-    private String userAgent;
+    String userAgent;
     @Column(name = "created_at")
-    private LocalDateTime createdAt;
+    LocalDateTime createdAt;
 
     @PrePersist
     protected void onCreate() {
         if (createdAt == null) createdAt = LocalDateTime.now();
     }
 }
+
+
+
+
+

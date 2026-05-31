@@ -2,7 +2,8 @@ package org.example.supperapp.module.ride.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import java.time.LocalDateTime;
 
 @Entity
@@ -12,29 +13,30 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class RideRating {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
 
     @Column(name = "ride_id", nullable = false, unique = true)
-    private Long rideId;
+    Long rideId;
 
     @Column(name = "user_id", nullable = false)
-    private Long userId;
+    Long userId;
 
     @Column(name = "driver_id", nullable = false)
-    private Long driverId;
+    Long driverId;
 
     @Column(nullable = false)
-    private Integer rating;
+    Integer rating;
 
     @Column(columnDefinition = "TEXT")
-    private String comment;
+    String comment;
 
     @Column(name = "created_at")
-    private LocalDateTime createdAt;
+    LocalDateTime createdAt;
 
     @PrePersist
     protected void onCreate() {
@@ -43,3 +45,8 @@ public class RideRating {
         }
     }
 }
+
+
+
+
+

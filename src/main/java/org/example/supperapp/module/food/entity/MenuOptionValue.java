@@ -2,7 +2,8 @@ package org.example.supperapp.module.food.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import java.math.BigDecimal;
 
 @Entity
@@ -12,15 +13,21 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class MenuOptionValue {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
     @Column(name = "option_id", nullable = false)
-    private Long optionId;
+    Long optionId;
     @Column(nullable = false, length = 100)
-    private String value;
+    String value;
     @Column(name = "extra_price", precision = 15, scale = 2)
     @Builder.Default
-    private BigDecimal extraPrice = BigDecimal.ZERO;
+    BigDecimal extraPrice = BigDecimal.ZERO;
 }
+
+
+
+
+

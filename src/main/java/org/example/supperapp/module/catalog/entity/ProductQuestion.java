@@ -2,7 +2,8 @@ package org.example.supperapp.module.catalog.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import java.time.LocalDateTime;
 
 @Entity
@@ -14,32 +15,33 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class ProductQuestion {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
 
     @Column(name = "product_id", nullable = false)
-    private Long productId;
+    Long productId;
 
     @Column(name = "user_id", nullable = false)
-    private Long userId;
+    Long userId;
 
     @Column(nullable = false, columnDefinition = "TEXT")
-    private String question;
+    String question;
 
     @Column(columnDefinition = "TEXT")
-    private String answer;
+    String answer;
 
     @Column(name = "answered_by")
-    private Long answeredBy;
+    Long answeredBy;
 
     @Column(name = "answered_at")
-    private LocalDateTime answeredAt;
+    LocalDateTime answeredAt;
 
     @Column(name = "created_at")
-    private LocalDateTime createdAt;
+    LocalDateTime createdAt;
 
     @PrePersist
     protected void onCreate() {
@@ -48,3 +50,8 @@ public class ProductQuestion {
         }
     }
 }
+
+
+
+
+

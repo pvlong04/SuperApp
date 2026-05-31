@@ -2,6 +2,8 @@ package org.example.supperapp.module.driver.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import org.example.supperapp.common.enums.VehicleType;
 
 import java.time.LocalDateTime;
@@ -15,37 +17,38 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class Vehicle {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
 
     @Column(name = "driver_id", nullable = false)
-    private Long driverId;
+    Long driverId;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
-    private VehicleType type;
+    VehicleType type;
 
     @Column(name = "plate_number", unique = true, length = 20)
-    private String plateNumber;
+    String plateNumber;
 
     @Column(length = 50)
-    private String brand;
+    String brand;
 
     @Column(length = 50)
-    private String model;
+    String model;
 
     @Column(length = 30)
-    private String color;
+    String color;
 
     @Column(name = "is_active", nullable = false)
     @Builder.Default
-    private Boolean isActive = true;
+    Boolean isActive = true;
 
     @Column(name = "created_at")
-    private LocalDateTime createdAt;
+    LocalDateTime createdAt;
 
     @PrePersist
     protected void onCreate() {
@@ -54,3 +57,8 @@ public class Vehicle {
         }
     }
 }
+
+
+
+
+

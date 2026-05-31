@@ -2,7 +2,8 @@ package org.example.supperapp.module.order.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import java.math.BigDecimal;
 
 @Entity
@@ -14,30 +15,36 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class OrderItem {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
 
     @Column(name = "order_id", nullable = false)
-    private Long orderId;
+    Long orderId;
 
     @Column(name = "sku_id", nullable = false)
-    private Long skuId;
+    Long skuId;
 
     @Column(name = "product_name_snapshot", nullable = false, length = 300)
-    private String productNameSnapshot;
+    String productNameSnapshot;
 
     @Column(name = "sku_name_snapshot", length = 200)
-    private String skuNameSnapshot;
+    String skuNameSnapshot;
 
     @Column(name = "price_snapshot", nullable = false, precision = 15, scale = 2)
-    private BigDecimal priceSnapshot;
+    BigDecimal priceSnapshot;
 
     @Column(nullable = false)
-    private Integer quantity;
+    Integer quantity;
 
     @Column(name = "image_url_snapshot", length = 500)
-    private String imageUrlSnapshot;
+    String imageUrlSnapshot;
 }
+
+
+
+
+

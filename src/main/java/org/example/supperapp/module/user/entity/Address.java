@@ -2,6 +2,8 @@ package org.example.supperapp.module.user.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import org.example.supperapp.common.audit.BaseEntity;
 
 import java.math.BigDecimal;
@@ -15,24 +17,30 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class Address extends BaseEntity {
 
     @Column(name = "user_id", nullable = false)
-    private Long userId;
+    Long userId;
 
     @Column(length = 50)
-    private String label;
+    String label;
 
     @Column(name = "full_address", nullable = false, length = 500)
-    private String fullAddress;
+    String fullAddress;
 
     @Column(precision = 10, scale = 7)
-    private BigDecimal latitude;
+    BigDecimal latitude;
 
     @Column(precision = 10, scale = 7)
-    private BigDecimal longitude;
+    BigDecimal longitude;
 
     @Column(name = "is_default", nullable = false)
     @Builder.Default
-    private Boolean isDefault = false;
+    Boolean isDefault = false;
 }
+
+
+
+
+

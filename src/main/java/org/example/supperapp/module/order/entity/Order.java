@@ -2,6 +2,8 @@ package org.example.supperapp.module.order.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import org.example.supperapp.common.audit.BaseEntity;
 import org.example.supperapp.module.order.enums.OrderStatus;
 import org.example.supperapp.common.enums.PaymentMethod;
@@ -20,52 +22,58 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class Order extends BaseEntity {
 
     @Column(name = "user_id", nullable = false)
-    private Long userId;
+    Long userId;
 
     @Column(name = "shop_id", nullable = false)
-    private Long shopId;
+    Long shopId;
 
     @Column(name = "order_number", nullable = false, unique = true, length = 30)
-    private String orderNumber;
+    String orderNumber;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 15)
     @Builder.Default
-    private OrderStatus status = OrderStatus.PENDING;
+    OrderStatus status = OrderStatus.PENDING;
 
     @Column(nullable = false, precision = 15, scale = 2)
-    private BigDecimal subtotal;
+    BigDecimal subtotal;
 
     @Column(name = "shipping_fee", precision = 15, scale = 2)
     @Builder.Default
-    private BigDecimal shippingFee = BigDecimal.ZERO;
+    BigDecimal shippingFee = BigDecimal.ZERO;
 
     @Column(name = "discount_amount", precision = 15, scale = 2)
     @Builder.Default
-    private BigDecimal discountAmount = BigDecimal.ZERO;
+    BigDecimal discountAmount = BigDecimal.ZERO;
 
     @Column(name = "total_amount", nullable = false, precision = 15, scale = 2)
-    private BigDecimal totalAmount;
+    BigDecimal totalAmount;
 
     @Column(name = "voucher_code", length = 50)
-    private String voucherCode;
+    String voucherCode;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "payment_method", length = 10)
-    private PaymentMethod paymentMethod;
+    PaymentMethod paymentMethod;
 
     @Column(name = "shipping_address_snapshot", nullable = false, columnDefinition = "JSON")
-    private String shippingAddressSnapshot;
+    String shippingAddressSnapshot;
 
     @Column(name = "cancel_reason", length = 500)
-    private String cancelReason;
+    String cancelReason;
 
     @Column(name = "cancelled_at")
-    private LocalDateTime cancelledAt;
+    LocalDateTime cancelledAt;
 
     @Column(name = "idempotency_key", unique = true, length = 36)
-    private String idempotencyKey;
+    String idempotencyKey;
 }
+
+
+
+
+

@@ -2,7 +2,8 @@ package org.example.supperapp.module.notification.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 @Entity
 @Table(name = "notification_preferences")
 @Getter
@@ -10,18 +11,24 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class NotificationPreference {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
     @Column(name = "user_id", nullable = false)
-    private Long userId;
+    Long userId;
     @Column(nullable = false, length = 50)
-    private String category;
+    String category;
     @Column(name = "push_enabled", nullable = false)
     @Builder.Default
-    private Boolean pushEnabled = true;
+    Boolean pushEnabled = true;
     @Column(name = "email_enabled", nullable = false)
     @Builder.Default
-    private Boolean emailEnabled = true;
+    Boolean emailEnabled = true;
 }
+
+
+
+
+

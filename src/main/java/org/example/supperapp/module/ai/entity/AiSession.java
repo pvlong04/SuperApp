@@ -2,11 +2,14 @@ package org.example.supperapp.module.ai.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import org.example.supperapp.module.ai.enums.AiSessionStatus;
 import java.time.LocalDateTime;
 
 @Entity @Table(name = "ai_sessions", indexes = {@Index(name = "idx_ai_sessions_user", columnList = "user_id")})
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class AiSession {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Long id;
     @Column(name = "user_id", nullable = false) private Long userId;
@@ -16,3 +19,8 @@ public class AiSession {
     @Column(name = "closed_at") private LocalDateTime closedAt;
     @PrePersist protected void onCreate() { if (createdAt == null) createdAt = LocalDateTime.now(); }
 }
+
+
+
+
+

@@ -2,12 +2,15 @@ package org.example.supperapp.module.payment.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import org.example.supperapp.module.payment.enums.RefundStatus;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity @Table(name = "refunds", indexes = {@Index(name = "idx_refunds_payment", columnList = "payment_id"), @Index(name = "idx_refunds_user", columnList = "user_id")})
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class Refund {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Long id;
     @Column(name = "payment_id", nullable = false) private Long paymentId;
@@ -20,3 +23,8 @@ public class Refund {
     @Column(name = "created_at") private LocalDateTime createdAt;
     @PrePersist protected void onCreate() { if (createdAt == null) createdAt = LocalDateTime.now(); }
 }
+
+
+
+
+

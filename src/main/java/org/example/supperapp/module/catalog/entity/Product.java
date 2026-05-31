@@ -2,6 +2,8 @@ package org.example.supperapp.module.catalog.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import org.example.supperapp.common.audit.BaseEntity;
 import org.example.supperapp.module.catalog.enums.ProductStatus;
 
@@ -18,43 +20,49 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class Product extends BaseEntity {
 
     @Column(name = "shop_id", nullable = false)
-    private Long shopId;
+    Long shopId;
 
     @Column(name = "category_id")
-    private Long categoryId;
+    Long categoryId;
 
     @Column(nullable = false, length = 300)
-    private String name;
+    String name;
 
     @Column(unique = true, length = 300)
-    private String slug;
+    String slug;
 
     @Column(columnDefinition = "TEXT")
-    private String description;
+    String description;
 
     @Column(name = "min_price", precision = 15, scale = 2)
-    private BigDecimal minPrice;
+    BigDecimal minPrice;
 
     @Column(name = "max_price", precision = 15, scale = 2)
-    private BigDecimal maxPrice;
+    BigDecimal maxPrice;
 
     @Column(name = "rating_avg", precision = 2, scale = 1)
     @Builder.Default
-    private BigDecimal ratingAvg = BigDecimal.ZERO;
+    BigDecimal ratingAvg = BigDecimal.ZERO;
 
     @Column(name = "review_count")
     @Builder.Default
-    private Integer reviewCount = 0;
+    Integer reviewCount = 0;
 
     @Column(name = "sold_count")
     @Builder.Default
-    private Integer soldCount = 0;
+    Integer soldCount = 0;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
     @Builder.Default
-    private ProductStatus status = ProductStatus.DRAFT;
+    ProductStatus status = ProductStatus.DRAFT;
 }
+
+
+
+
+

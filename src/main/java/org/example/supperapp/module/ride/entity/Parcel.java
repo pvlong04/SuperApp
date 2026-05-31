@@ -2,6 +2,8 @@ package org.example.supperapp.module.ride.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import org.example.supperapp.common.audit.BaseEntity;
 import org.example.supperapp.module.ride.enums.ParcelStatus;
 
@@ -17,54 +19,60 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class Parcel extends BaseEntity {
 
     @Column(name = "user_id", nullable = false)
-    private Long userId;
+    Long userId;
 
     @Column(name = "driver_id")
-    private Long driverId;
+    Long driverId;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 15)
-    private ParcelStatus status;
+    ParcelStatus status;
 
     @Column(name = "pickup_address", length = 500)
-    private String pickupAddress;
+    String pickupAddress;
 
     @Column(name = "pickup_lat", precision = 10, scale = 7)
-    private BigDecimal pickupLat;
+    BigDecimal pickupLat;
 
     @Column(name = "pickup_lng", precision = 10, scale = 7)
-    private BigDecimal pickupLng;
+    BigDecimal pickupLng;
 
     @Column(name = "dropoff_address", length = 500)
-    private String dropoffAddress;
+    String dropoffAddress;
 
     @Column(name = "dropoff_lat", precision = 10, scale = 7)
-    private BigDecimal dropoffLat;
+    BigDecimal dropoffLat;
 
     @Column(name = "dropoff_lng", precision = 10, scale = 7)
-    private BigDecimal dropoffLng;
+    BigDecimal dropoffLng;
 
     @Column(name = "receiver_name", length = 100)
-    private String receiverName;
+    String receiverName;
 
     @Column(name = "receiver_phone", length = 20)
-    private String receiverPhone;
+    String receiverPhone;
 
     @Column(length = 500)
-    private String description;
+    String description;
 
     @Column(name = "weight_kg", precision = 5, scale = 2)
-    private BigDecimal weightKg;
+    BigDecimal weightKg;
 
     @Column(name = "estimated_fee", precision = 15, scale = 2)
-    private BigDecimal estimatedFee;
+    BigDecimal estimatedFee;
 
     @Column(name = "actual_fee", precision = 15, scale = 2)
-    private BigDecimal actualFee;
+    BigDecimal actualFee;
 
     @Column(name = "idempotency_key", unique = true, length = 36)
-    private String idempotencyKey;
+    String idempotencyKey;
 }
+
+
+
+
+

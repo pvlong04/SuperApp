@@ -2,6 +2,8 @@ package org.example.supperapp.module.order.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import org.example.supperapp.module.order.enums.ShipmentStatus;
 
 import java.time.LocalDateTime;
@@ -15,36 +17,37 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class Shipment {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
 
     @Column(name = "order_id", nullable = false)
-    private Long orderId;
+    Long orderId;
 
     @Column(name = "tracking_number", length = 50)
-    private String trackingNumber;
+    String trackingNumber;
 
     @Column(length = 100)
-    private String carrier;
+    String carrier;
 
     @Enumerated(EnumType.STRING)
     @Column(length = 15)
-    private ShipmentStatus status;
+    ShipmentStatus status;
 
     @Column(name = "estimated_delivery")
-    private LocalDateTime estimatedDelivery;
+    LocalDateTime estimatedDelivery;
 
     @Column(name = "shipped_at")
-    private LocalDateTime shippedAt;
+    LocalDateTime shippedAt;
 
     @Column(name = "delivered_at")
-    private LocalDateTime deliveredAt;
+    LocalDateTime deliveredAt;
 
     @Column(name = "created_at")
-    private LocalDateTime createdAt;
+    LocalDateTime createdAt;
 
     @PrePersist
     protected void onCreate() {
@@ -53,3 +56,8 @@ public class Shipment {
         }
     }
 }
+
+
+
+
+

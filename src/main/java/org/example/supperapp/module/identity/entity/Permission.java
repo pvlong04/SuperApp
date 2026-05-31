@@ -2,7 +2,8 @@ package org.example.supperapp.module.identity.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 @Entity
 @Table(name = "permissions")
 @Getter
@@ -10,21 +11,27 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class Permission {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
 
     @Column(nullable = false, unique = true, length = 100)
-    private String code;
+    String code;
 
     @Column(length = 50)
-    private String resource;
+    String resource;
 
     @Column(length = 50)
-    private String action;
+    String action;
 
     @Column(length = 255)
-    private String description;
+    String description;
 }
+
+
+
+
+

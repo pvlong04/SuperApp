@@ -2,7 +2,8 @@ package org.example.supperapp.module.chat.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import java.time.LocalDateTime;
 
 @Entity
@@ -14,21 +15,27 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class ConversationParticipant {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
     @Column(name = "conversation_id", nullable = false)
-    private Long conversationId;
+    Long conversationId;
     @Column(name = "user_id", nullable = false)
-    private Long userId;
+    Long userId;
     @Column(name = "last_read_message_id")
-    private Long lastReadMessageId;
+    Long lastReadMessageId;
     @Column(name = "joined_at")
-    private LocalDateTime joinedAt;
+    LocalDateTime joinedAt;
 
     @PrePersist
     protected void onCreate() {
         if (joinedAt == null) joinedAt = LocalDateTime.now();
     }
 }
+
+
+
+
+

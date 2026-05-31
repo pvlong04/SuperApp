@@ -2,12 +2,15 @@ package org.example.supperapp.module.payment.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import java.time.LocalDateTime;
 
 @Entity @Table(name = "webhook_events", uniqueConstraints = {
     @UniqueConstraint(name = "uk_webhook_provider_ext", columnNames = {"provider", "external_id"})
 })
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class WebhookEvent {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Long id;
     @Column(nullable = false, length = 20) private String provider;
@@ -18,3 +21,8 @@ public class WebhookEvent {
     @Column(name = "created_at") private LocalDateTime createdAt;
     @PrePersist protected void onCreate() { if (createdAt == null) createdAt = LocalDateTime.now(); }
 }
+
+
+
+
+

@@ -2,7 +2,8 @@ package org.example.supperapp.module.cart.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import java.time.LocalDateTime;
 
 @Entity
@@ -14,20 +15,21 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class SavedCartItem {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
 
     @Column(name = "user_id", nullable = false)
-    private Long userId;
+    Long userId;
 
     @Column(name = "sku_id", nullable = false)
-    private Long skuId;
+    Long skuId;
 
     @Column(name = "saved_at")
-    private LocalDateTime savedAt;
+    LocalDateTime savedAt;
 
     @PrePersist
     protected void onCreate() {
@@ -36,3 +38,8 @@ public class SavedCartItem {
         }
     }
 }
+
+
+
+
+

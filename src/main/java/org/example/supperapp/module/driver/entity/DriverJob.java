@@ -2,6 +2,8 @@ package org.example.supperapp.module.driver.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import org.example.supperapp.common.audit.BaseEntity;
 import org.example.supperapp.module.driver.enums.DriverJobStatus;
 import org.example.supperapp.module.driver.enums.DriverJobType;
@@ -20,41 +22,47 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class DriverJob extends BaseEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
-    private DriverJobType type;
+    DriverJobType type;
 
     /** Polymorphic reference — NO DB-level FK. Points to rides/food_orders/parcels based on type. */
     @Column(name = "ref_id", nullable = false)
-    private Long refId;
+    Long refId;
 
     @Column(name = "driver_id")
-    private Long driverId;
+    Long driverId;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 15)
-    private DriverJobStatus status;
+    DriverJobStatus status;
 
     @Column(name = "pickup_lat", precision = 10, scale = 7)
-    private BigDecimal pickupLat;
+    BigDecimal pickupLat;
 
     @Column(name = "pickup_lng", precision = 10, scale = 7)
-    private BigDecimal pickupLng;
+    BigDecimal pickupLng;
 
     @Column(name = "dropoff_lat", precision = 10, scale = 7)
-    private BigDecimal dropoffLat;
+    BigDecimal dropoffLat;
 
     @Column(name = "dropoff_lng", precision = 10, scale = 7)
-    private BigDecimal dropoffLng;
+    BigDecimal dropoffLng;
 
     @Column(name = "offer_expires_at")
-    private LocalDateTime offerExpiresAt;
+    LocalDateTime offerExpiresAt;
 
     @Column(name = "accepted_at")
-    private LocalDateTime acceptedAt;
+    LocalDateTime acceptedAt;
 
     @Column(name = "completed_at")
-    private LocalDateTime completedAt;
+    LocalDateTime completedAt;
 }
+
+
+
+
+

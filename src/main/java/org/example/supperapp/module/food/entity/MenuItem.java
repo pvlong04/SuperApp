@@ -2,7 +2,8 @@ package org.example.supperapp.module.food.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import java.math.BigDecimal;
 
 @Entity
@@ -12,24 +13,30 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class MenuItem {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
     @Column(name = "menu_id", nullable = false)
-    private Long menuId;
+    Long menuId;
     @Column(nullable = false, length = 200)
-    private String name;
+    String name;
     @Column(columnDefinition = "TEXT")
-    private String description;
+    String description;
     @Column(nullable = false, precision = 15, scale = 2)
-    private BigDecimal price;
+    BigDecimal price;
     @Column(name = "image_url", length = 500)
-    private String imageUrl;
+    String imageUrl;
     @Column(name = "is_available", nullable = false)
     @Builder.Default
-    private Boolean isAvailable = true;
+    Boolean isAvailable = true;
     @Column(name = "sort_order")
     @Builder.Default
-    private Integer sortOrder = 0;
+    Integer sortOrder = 0;
 }
+
+
+
+
+

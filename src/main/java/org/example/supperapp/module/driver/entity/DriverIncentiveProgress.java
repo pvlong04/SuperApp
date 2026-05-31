@@ -2,7 +2,8 @@ package org.example.supperapp.module.driver.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -15,26 +16,32 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class DriverIncentiveProgress {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
 
     @Column(name = "driver_id", nullable = false)
-    private Long driverId;
+    Long driverId;
 
     @Column(name = "incentive_id", nullable = false)
-    private Long incentiveId;
+    Long incentiveId;
 
     @Column(name = "current_value", precision = 15, scale = 2)
     @Builder.Default
-    private BigDecimal currentValue = BigDecimal.ZERO;
+    BigDecimal currentValue = BigDecimal.ZERO;
 
     @Column(nullable = false)
     @Builder.Default
-    private Boolean completed = false;
+    Boolean completed = false;
 
     @Column(name = "completed_at")
-    private LocalDateTime completedAt;
+    LocalDateTime completedAt;
 }
+
+
+
+
+

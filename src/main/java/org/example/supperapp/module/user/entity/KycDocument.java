@@ -2,6 +2,8 @@ package org.example.supperapp.module.user.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.FieldDefaults;
+import lombok.AccessLevel;
 import org.example.supperapp.module.user.enums.DocumentType;
 import org.example.supperapp.module.user.enums.KycStatus;
 
@@ -17,44 +19,45 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class KycDocument {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
 
     @Column(name = "user_id", nullable = false)
-    private Long userId;
+    Long userId;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "document_type", nullable = false, length = 10)
-    private DocumentType documentType;
+    DocumentType documentType;
 
     @Column(name = "front_image_url", nullable = false, length = 500)
-    private String frontImageUrl;
+    String frontImageUrl;
 
     @Column(name = "back_image_url", length = 500)
-    private String backImageUrl;
+    String backImageUrl;
 
     @Column(name = "selfie_url", nullable = false, length = 500)
-    private String selfieUrl;
+    String selfieUrl;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
     @Builder.Default
-    private KycStatus status = KycStatus.PENDING;
+    KycStatus status = KycStatus.PENDING;
 
     @Column(name = "reject_reason", length = 500)
-    private String rejectReason;
+    String rejectReason;
 
     @Column(name = "reviewed_by")
-    private Long reviewedBy;
+    Long reviewedBy;
 
     @Column(name = "reviewed_at")
-    private LocalDateTime reviewedAt;
+    LocalDateTime reviewedAt;
 
     @Column(name = "created_at")
-    private LocalDateTime createdAt;
+    LocalDateTime createdAt;
 
     @PrePersist
     protected void onCreate() {
@@ -63,3 +66,8 @@ public class KycDocument {
         }
     }
 }
+
+
+
+
+
