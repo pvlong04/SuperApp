@@ -78,9 +78,9 @@
                     <div class="logic-note">Logic: Hỗ trợ 2FA, OTP và quản lý phiên. Phân quyền RBAC.</div>
                     <table>
                         <tr><th>Field</th><th>Type</th><th>Mô tả / Logic</th></tr>
-                        <tr><td class="field">id</td><td class="type">UUID (PK)</td><td>Định danh gốc của người dùng.</td></tr>
-                        <tr><td class="field">phone_e164</td><td class="type">VARCHAR</td><td>SĐT định dạng chuẩn, duy nhất.</td></tr>
-                        <tr><td class="field">wallet_pin_hash</td><td class="type">VARCHAR</td><td>Mã PIN riêng cho giao dịch ví.</td></tr>
+                        <tr><td class="field">id</td><td class="type">BIGINT (PK)</td><td>Định danh gốc của người dùng (auto-increment, không dùng UUID).</td></tr>
+                        <tr><td class="field">phone</td><td class="type">VARCHAR (UK)</td><td>SĐT duy nhất, dạng chuẩn E.164 lưu tại application layer.</td></tr>
+                        <tr><td class="field">email</td><td class="type">VARCHAR (UK)</td><td>Email duy nhất, dùng cho đăng nhập và OAuth.</td></tr>
                         <tr><td class="field">status</td><td class="type">ENUM</td><td>Trạng thái (ACTIVE/SUSPENDED) quyết định quyền truy cập toàn hệ thống.</td></tr>
                     </table>
                 </div>
@@ -90,12 +90,12 @@
                 <h3>user & kyc <span>👤</span></h3>
                 <p class="desc">Thông tin cá nhân, định danh điện tử (eKYC), và các địa chỉ nhận hàng.</p>
                 <div class="entity-box">
-                    <div class="logic-note">Logic: Hạn mức ví (Wallet Limits) phụ thuộc trực tiếp vào <code>kyc_level</code>. Dữ liệu nhạy cảm (PII) được mã hóa.</div>
+                    <div class="logic-note">Logic: Hạn mức ví (Wallet Limits) phụ thuộc trực tiếp vào <code>kyc_tier</code>. Dữ liệu nhạy cảm (PII) được mã hóa.</div>
                     <table>
                         <tr><th>Field</th><th>Type</th><th>Mô tả / Logic</th></tr>
-                        <tr><td class="field">level</td><td class="type">ENUM</td><td>Cấp độ KYC (L0, L1, L2, L3) ảnh hưởng quyền lợi.</td></tr>
-                        <tr><td class="field">id_number</td><td class="type">VARCHAR</td><td>Số CCCD/CMND, mã hóa at-rest.</td></tr>
-                        <tr><td class="field">push_token</td><td class="type">TEXT</td><td>FCM/APNs token để gửi thông báo.</td></tr>
+                        <tr><td class="field">kyc_tier</td><td class="type">ENUM</td><td>Cấp độ KYC: BASIC (chưa xác minh) / VERIFIED / PREMIUM. Ảnh hưởng wallet_limits.</td></tr>
+                        <tr><td class="field">doc_type</td><td class="type">VARCHAR</td><td>Loại giấy tờ KYC: CCCD/CMND/Passport.</td></tr>
+                        <tr><td class="field">fcm_token</td><td class="type">VARCHAR (UK)</td><td>FCM/APNs token để gửi push notification (device_tokens table).</td></tr>
                     </table>
                 </div>
             </div>
@@ -130,9 +130,9 @@
                     <div class="logic-note">Logic: Dùng <code>idempotency_key</code> tránh tạo đơn trùng. Thông tin sản phẩm và địa chỉ bị <b>Snapshot</b> (lưu cứng) vào đơn hàng để không bị ảnh hưởng nếu seller đổi tên/giá sau này.</div>
                     <table>
                         <tr><th>Field</th><th>Type</th><th>Mô tả / Logic</th></tr>
-                        <tr><td class="field">status</td><td class="type">ENUM</td><td>Chu trình: PENDING → CONFIRMED → PACKED → IN_TRANSIT → DELIVERED.</td></tr>
-                        <tr><td class="field">product_snapshot</td><td class="type">JSONB</td><td>Giá và tên lưu chết tại thời điểm checkout.</td></tr>
-                        <tr><td class="field">idempotency_key</td><td class="type">VARCHAR</td><td>Chặn double-click khi thanh toán.</td></tr>
+                        <tr><td class="field">status</td><td class="type">ENUM</td><td>Chu trình: PENDING → CONFIRMED → PACKED → SHIPPING → DELIVERED → COMPLETED.</td></tr>
+                        <tr><td class="field">product_name + unit_price</td><td class="type">VARCHAR / DECIMAL</td><td>Giá và tên lưu denormalized tại thời điểm checkout (không dùng JSONB).</td></tr>
+                        <tr><td class="field">idempotency_key</td><td class="type">VARCHAR (UK)</td><td>Chặn double-click khi thanh toán.</td></tr>
                     </table>
                 </div>
             </div>
@@ -150,12 +150,12 @@
                 <h3>wallet & transactions <span>💰</span></h3>
                 <p class="desc">Hệ thống ví cốt lõi. Ví là trái tim của hệ sinh thái, dòng tiền được ghi log nghiêm ngặt.</p>
                 <div class="entity-box">
-                    <div class="logic-note">Logic: Ghi nhận kép (Double-Entry) bắt buộc DR = CR. Bảng <code>journal_entries</code> là <b>Append-only</b> (Chỉ thêm, không sửa/xóa). Biến động số dư dùng Optimistic Locking.</div>
+                    <div class="logic-note">Logic: Ghi nhận khép kín qua <code>wallet_transactions</code> (type: TOPUP/PAYMENT/TRANSFER_OUT/TRANSFER_IN/WITHDRAW). Bảng là <b>Append-only</b> (Chỉ thêm, không sửa/xóa). Biến động số dư dùng Optimistic Locking. wallet_2fa bảo vệ giao dịch lớn bằng TOTP riêng.</div>
                     <table>
                         <tr><th>Field</th><th>Type</th><th>Mô tả / Logic</th></tr>
-                        <tr><td class="field">balance</td><td class="type">DECIMAL</td><td>Số dư khả dụng hiện tại (luôn có thể tính toán lại từ journal_entries).</td></tr>
-                        <tr><td class="field">version</td><td class="type">INT</td><td>Chống Race condition khi nạp/rút/tiêu tiền cùng lúc.</td></tr>
-                        <tr><td class="field">direction</td><td class="type">ENUM</td><td>DR (Nợ) / CR (Có) trong journal.</td></tr>
+                        <tr><td class="field">balance</td><td class="type">DECIMAL</td><td>Số dư khả dụng hiện tại (luôn có thể tính toán lại từ wallet_transactions).</td></tr>
+                        <tr><td class="field">version</td><td class="type">INT</td><td>Chống Race condition khi nạp/rút/tiêu tiền cùng lúc (@Version optimistic lock).</td></tr>
+                        <tr><td class="field">type</td><td class="type">ENUM</td><td>TOPUP / PAYMENT / TRANSFER_OUT / TRANSFER_IN / WITHDRAW trong wallet_transactions.</td></tr>
                     </table>
                 </div>
             </div>
@@ -245,17 +245,17 @@
         <p style="color: var(--text); font-weight: 600; margin-bottom: 5px; margin-top: 15px;">1. Luồng E-Commerce (Mua hàng):</p>
         <div>
             <div class="flow-step">Cart</div> <span class="flow-arrow">→</span>
-            <div class="flow-step">Checkout Preview (Kiểm tra tồn kho Redis)</div> <span class="flow-arrow">→</span>
-            <div class="flow-step">Tạo Đơn (Snapshot) + Khóa Tồn Kho</div> <span class="flow-arrow">→</span>
+            <div class="flow-step">Checkout Preview (Fraud Check + Kiểm tra tồn kho)</div> <span class="flow-arrow">→</span>
+            <div class="flow-step">Tạo Đơn (Snapshot + Lock tồn kho)</div> <span class="flow-arrow">→</span>
             <div class="flow-step">Thanh toán (Payment/Wallet)</div> <span class="flow-arrow">→</span>
-            <div class="flow-step">Đơn thành công (Trừ tồn kho cứng)</div>
+            <div class="flow-step">Đơn thành công (SHIPPING → DELIVERED → COMPLETED)</div>
         </div>
         
         <p style="color: var(--text); font-weight: 600; margin-bottom: 5px; margin-top: 15px;">2. Luồng Ví / Kế toán (Nạp tiền & Thanh toán):</p>
         <div>
             <div class="flow-step">User yêu cầu nạp (Tạo Payment Intent)</div> <span class="flow-arrow">→</span>
             <div class="flow-step">Ngân hàng xử lý (Webhook trả về)</div> <span class="flow-arrow">→</span>
-            <div class="flow-step">Ghi nhận Double-Entry (Nợ Bank / Có Wallet)</div> <span class="flow-arrow">→</span>
+            <div class="flow-step">Ghi nhận wallet_transaction (TOPUP)</div> <span class="flow-arrow">→</span>
             <div class="flow-step">Cập nhật Balance (+Version Lock)</div>
         </div>
 

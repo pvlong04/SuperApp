@@ -123,7 +123,7 @@
 <body>
 <div class="hd">
     <h1>📊 ERD Chi Tiết — 20 Modules</h1>
-    <p>Sơ đồ quan hệ thực thể cho từng module · <a href="erd_module_overview.html">← Quay lại Tổng Quan</a></p>
+    <p>Sơ đồ quan hệ thực thể cho từng module · 116 Entities · <a href="erd_module_overview.html">← Quay lại Tổng Quan</a></p>
 </div>
 <div class="ct">
 
@@ -187,8 +187,8 @@
             bigint user_id FK
             varchar ip_address
             boolean success }
-            refresh_tokens }o--|| user_sessions : user
-            login_attempts }o--|| user_sessions : user
+            user_sessions ||--o{ refresh_tokens : "has tokens"
+            user_sessions ||--o{ login_attempts : "logs"
         </div>
     </div>
 
@@ -218,10 +218,10 @@
             bigint user_id FK
             varchar fcm_token UK
             varchar platform }
-            user_profiles ||--|| addresses : user
-            user_profiles ||--|| kyc_documents : user
-            user_profiles ||--|| privacy_settings : user
-            user_profiles ||--|| device_tokens : user
+            user_profiles ||--o{ addresses : "has many"
+            user_profiles ||--o{ kyc_documents : "submits"
+            user_profiles ||--o| privacy_settings : "has"
+            user_profiles ||--o{ device_tokens : "registers"
         </div>
     </div>
 
@@ -397,6 +397,7 @@
             int total_rows }
             merchants ||--o{ merchant_payouts : requests
             merchants ||--o{ bulk_import_jobs : imports
+            merchants ||--o{ shipping_methods : configures
         </div>
     </div>
 
@@ -463,7 +464,8 @@
             ride_stops { bigint id PK
             bigint ride_id FK
             int stop_order
-            decimal latitude }
+            decimal latitude
+            decimal longitude }
             ride_locations { bigint id PK
             bigint ride_id FK
             decimal latitude
@@ -483,9 +485,9 @@
         </div>
     </div>
 
-    <div class="st">11. module-food (13 entities)</div>
+    <div class="st">11. module-food (14 entities)</div>
     <p class="desc">Nhà hàng, menu, tùy chọn món, đặt đồ ăn, đặt nhóm, khuyến mãi nhà hàng. Module lớn nhất hệ
-        thống.</p>
+        thống. restaurant_cuisines là join table M:N giữa restaurants và cuisines.</p>
     <div class="db">
         <div class="mermaid">
             erDiagram
@@ -495,6 +497,8 @@
             bigint owner_user_id FK
             varchar name
             varchar status }
+            restaurant_cuisines { bigint restaurant_id FK
+            bigint cuisine_id FK }
             restaurant_favorites { bigint user_id FK
             bigint restaurant_id FK }
             menus { bigint id PK
@@ -533,6 +537,8 @@
             bigint restaurant_id FK
             varchar title
             decimal discount_percent }
+            cuisines ||--o{ restaurant_cuisines : tagged
+            restaurants ||--o{ restaurant_cuisines : categorized
             restaurants ||--o{ menus : has
             restaurants ||--o{ restaurant_favorites : favorited
             restaurants ||--o{ food_orders : receives
@@ -546,9 +552,9 @@
         </div>
     </div>
 
-    <div class="st">12. module-payment (7 entities)</div>
+    <div class="st">12. module-payment (6 entities)</div>
     <p class="desc">Thanh toán đa cổng (VNPay, MoMo, ZaloPay, Wallet, COD). payments.ref_type+ref_id là polymorphic ref
-        đến order/ride/food.</p>
+        đến order/ride/food. bank_accounts đã chuyển sang module wallet (plan endpoint #11-13).</p>
     <div class="db">
         <div class="mermaid">
             erDiagram
@@ -567,10 +573,6 @@
             bigint user_id FK
             varchar type
             varchar last_four }
-            bank_accounts { bigint id PK
-            bigint user_id FK
-            varchar bank_name
-            varchar account_number }
             refunds { bigint id PK
             bigint payment_id FK
             decimal amount
@@ -589,9 +591,9 @@
         </div>
     </div>
 
-    <div class="st">13. module-wallet (4 entities)</div>
+    <div class="st">13. module-wallet (7 entities)</div>
     <p class="desc">Ví điện tử với optimistic lock (@Version). wallet_transactions ghi log double-entry. QR token cho
-        chuyển tiền.</p>
+        chuyển tiền. wallet_bank_accounts cho liên kết tài khoản ngân hàng (micro-deposit verify). wallet_2fa cho TOTP riêng bảo vệ giao dịch ví.</p>
     <div class="db">
         <div class="mermaid">
             erDiagram
@@ -614,8 +616,21 @@
             varchar token UK
             decimal amount
             timestamp expires_at }
+            wallet_bank_accounts { bigint id PK
+            bigint wallet_id FK
+            varchar bank_name
+            varchar account_number
+            boolean verified
+            varchar micro_deposit_status }
+            wallet_2fa { bigint id PK
+            bigint wallet_id FK
+            varchar totp_secret_enc
+            boolean enabled
+            timestamp enabled_at }
             wallets ||--o{ wallet_transactions : history
             wallets ||--o{ wallet_qr_tokens : generates
+            wallets ||--o{ wallet_bank_accounts : "linked banks"
+            wallets ||--o| wallet_2fa : secures
         </div>
     </div>
 
@@ -824,7 +839,7 @@
     </div>
 
 </div>
-<div class="ft">SuperApp ERD Details · 20 Modules · 106 Entities · Generated 2026-05-30</div>
+<div class="ft">SuperApp ERD Details · 20 Modules · 116 Entities · Updated 2026-06-03</div>
 <script>mermaid.initialize({
     startOnLoad: true,
     theme: 'dark',

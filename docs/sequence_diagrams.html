@@ -156,6 +156,8 @@
             Catalog-->>Cart: stockConfirmed
             Cart-->>User: cartSummary
             User->>Order: createOrder(items, address, idempotencyKey)
+            Order->>Catalog: lockStock(skuIds, qty)
+            Catalog-->>Order: stockLocked
             Order->>Promo: validateVoucher(code)
             Promo-->>Order: discount applied
             Order->>Payment: processPayment(amount, method)
@@ -166,20 +168,27 @@
             Payment->>Payment: redirectToGateway()
             Payment-->>Payment: webhookCallback(txnId)
             end
+            alt Payment Success
             Payment-->>Order: paymentConfirmed
-            Order->>Catalog: decrementStock(skuIds)
+            Order->>Catalog: confirmStockDeduct(skuIds)
             Order-->>User: orderCreated
             Order->>Notif: sendOrderConfirmation(userId)
             Order->>Merchant: notifyNewOrder(shopId)
             Merchant-->>Order: orderAccepted
+            else Payment Failed
+            Payment-->>Order: paymentFailed
+            Order->>Catalog: releaseStockLock(skuIds)
+            Order-->>User: orderCancelled
+            end
         </div>
     </div>
     <div class="note">
+        <strong>Stock Lock:</strong> Stock được lock TRƯỚC payment (nhất quán với Flash Sale flow). Nếu payment fail,
+        release stock lock.<br>
         <strong>Idempotency:</strong> idempotencyKey đảm bảo retry an toàn — nếu đã có order với key này, trả về order
         cũ.<br>
         <strong>Snapshot:</strong> order_items lưu product_name + unit_price tại thời điểm tạo, không bị ảnh hưởng khi
-        giá thay đổi.<br>
-        <strong>Stock:</strong> SKU stock giảm sau khi payment thành công, dùng @Version optimistic lock.
+        giá thay đổi.
     </div>
 
     <div class="st">2. Giao Đồ Ăn End-to-End</div>
@@ -212,14 +221,18 @@
             Driver->>User: delivering(location tracking)
             Driver->>Food: markDelivered()
             Food->>Food: status = COMPLETED
-            Food->>Wallet: creditDriverEarning(driverId, amount)
+            Food->>Driver: recordEarning(driverId, jobId)
+            Driver->>Driver: save driver_earnings(BASE + TIP)
+            Driver->>Wallet: creditDriverBalance(driverId, amount)
+            Wallet-->>Driver: balanceCredited
             Food->>Notif: pushNotification(user, delivered)
         </div>
     </div>
     <div class="note">
         <strong>Driver Dispatch:</strong> driver_jobs với type=FOOD. Status flow:
         OFFERED→ACCEPTED→ARRIVED→PICKED_UP→DELIVERED.<br>
-        <strong>Earnings:</strong> driver_earnings ghi nhận BASE + TIP + INCENTIVE cho mỗi job.<br>
+        <strong>Earnings Flow:</strong> Food → Driver (ghi driver_earnings) → Wallet (credit balance). Không gọi trực
+        tiếp Food→Wallet.<br>
         <strong>Group Order:</strong> Nếu là group order, host_user_id tạo join_code để mọi người tham gia chọn món
         riêng.
     </div>
@@ -385,8 +398,187 @@
         <strong>Escalation:</strong> Giao dịch bị BLOCK tạo moderation_item trong admin module để review thủ công.
     </div>
 
+    <div class="st">7. Wallet Transfer P2P qua QR Code</div>
+    <p class="desc">Chuyển tiền P2P giữa 2 user qua QR code với 2FA gảting cho giao dịch lớn.</p>
+    <div class="db">
+        <div class="mermaid">
+            sequenceDiagram
+            actor Receiver
+            actor Sender
+            participant Wallet as 👛 Wallet
+            participant TwoFA as 🔐 2FA
+            participant Notif as 🔔 Notification
+            Receiver->>Wallet: generateQR(amount)
+            Wallet->>Wallet: create wallet_qr_token(TTL 5min)
+            Wallet-->>Receiver: QR code (token)
+            Sender->>Wallet: scanQR(token)
+            Wallet->>Wallet: validate token + check expires_at
+            Wallet->>Wallet: check sender balance >= amount
+            alt Amount > wallet_limits.daily_limit
+            Wallet->>TwoFA: require TOTP verification
+            TwoFA->>Sender: request TOTP code
+            Sender->>TwoFA: verify TOTP
+            TwoFA-->>Wallet: verified
+            end
+            Wallet->>Wallet: TRANSFER_OUT (sender, -amount, @Version)
+            Wallet->>Wallet: TRANSFER_IN (receiver, +amount, @Version)
+            Wallet->>Wallet: invalidate QR token
+            Wallet->>Notif: notify sender (transfer success)
+            Wallet->>Notif: notify receiver (received amount)
+            Note over Wallet: Idempotency-Key header required
+        </div>
+    </div>
+    <div class="note">
+        <strong>QR Token:</strong> wallet_qr_tokens có TTL 5 phút. Sau khi dùng hoặc hết hạn → invalidate.<br>
+        <strong>2FA Gate:</strong> Giao dịch vượt wallet_limits.daily_limit bắt buộc xác thực wallet_2fa TOTP (AES
+        encrypted).<br>
+        <strong>Double-Entry:</strong> TRANSFER_OUT + TRANSFER_IN là 2 wallet_transactions đối xứng, balance_after luôn
+        khớp.<br>
+        <strong>Optimistic Lock:</strong> wallets.version @Version đảm bảo an toàn concurrent.
+    </div>
+
+    <div class="st">8. Chat Realtime — WebSocket STOMP</div>
+    <p class="desc">Tin nhắn realtime với typing indicator, read receipt, recall và file attachments.</p>
+    <div class="db">
+        <div class="mermaid">
+            sequenceDiagram
+            actor UserA
+            actor UserB
+            participant WS as 🔌 WebSocket
+            participant Chat as 💬 Chat
+            participant MinIO as 📁 MinIO
+            participant Notif as 🔔 Notification
+            UserA->>WS: STOMP CONNECT (Bearer JWT)
+            WS->>WS: authenticate + subscribe /ws/v1/chats/{convId}
+            UserA->>Chat: POST /chats/conversations/{id}/messages
+            Chat->>Chat: save message to DB
+            Chat->>WS: broadcast to /ws/v1/chats/{convId}
+            WS-->>UserB: new message (realtime)
+            UserB->>Chat: POST /chats/conversations/{id}/read (messageId)
+            Chat->>WS: broadcast read receipt
+            WS-->>UserA: read receipt
+            UserA->>Chat: typing indicator (WS frame)
+            WS-->>UserB: typing...
+            UserA->>Chat: POST /chats/conversations/{id}/attachments
+            Chat->>MinIO: upload file
+            MinIO-->>Chat: file URL
+            Chat->>WS: broadcast attachment message
+            WS-->>UserB: attachment
+            UserA->>Chat: DELETE /chats/messages/{id} (recall window 2min)
+            Chat->>Chat: set recalled = true
+            Chat->>WS: broadcast recall event
+            WS-->>UserB: message recalled
+            alt UserB offline
+            Chat->>Notif: push notification (FCM)
+            end
+        </div>
+    </div>
+    <div class="note">
+        <strong>STOMP Auth:</strong> CONNECT frame header Authorization: Bearer JWT. Subprotocol bearer.token fallback
+        dev only.<br>
+        <strong>Recall:</strong> Message có thể recall trong 2 phút. Set recalled=true và broadcast event.<br>
+        <strong>Block:</strong> chat_blocks kiểm tra trước khi gửi. Nếu blocked, trả 403.<br>
+        <strong>Offline:</strong> Nếu user offline, fallback push notification qua FCM (device_tokens).
+    </div>
+
+    <div class="st">9. Driver Dispatch — Job Lifecycle</div>
+    <p class="desc">Chi tiết luồng broadcast job, accept/reject với timeout 15s, và state transitions.</p>
+    <div class="db">
+        <div class="mermaid">
+            sequenceDiagram
+            participant Ride as 🚗 Ride/Food
+            participant Dispatch as 📡 DispatchService
+            participant Redis as ⚡ Redis GEO
+            participant WS as 🔌 WebSocket
+            actor Driver1
+            actor Driver2
+            participant Job as 📝 DriverJob
+            participant Notif as 🔔 Notification
+            Ride->>Dispatch: requestDriver(type, location, refId)
+            Dispatch->>Redis: GEORADIUS(location, 5km)
+            Redis-->>Dispatch: nearbyDriverIds[]
+            Dispatch->>Dispatch: filter(online, vehicleType, !busy)
+            Dispatch->>Job: create driver_job(status=OFFERED)
+            Dispatch->>WS: send to /ws/v1/driver/jobs (Driver1)
+            WS-->>Driver1: jobOffer (15s timeout)
+            alt Driver1 Accepts
+            Driver1->>Job: POST /driver/jobs/{id}/accept
+            Job->>Job: status = ACCEPTED
+            Job-->>Ride: driverAssigned(driverId)
+            Ride->>Notif: notify user (driver matched)
+            else Driver1 Rejects / Timeout
+            Driver1->>Job: POST /driver/jobs/{id}/reject
+            Job->>Job: status = REJECTED
+            Dispatch->>WS: send to /ws/v1/driver/jobs (Driver2)
+            WS-->>Driver2: jobOffer (next driver)
+            Driver2->>Job: accept
+            Job->>Job: status = ACCEPTED
+            end
+            Driver1->>Job: POST /driver/jobs/{id}/arrived
+            Job->>Job: status = ARRIVED
+            Driver1->>Job: POST /driver/jobs/{id}/picked-up
+            Job->>Job: status = PICKED_UP
+            Driver1->>Job: POST /driver/jobs/{id}/delivered
+            Job->>Job: status = DELIVERED
+            Job->>Job: record driver_earnings
+        </div>
+    </div>
+    <div class="note">
+        <strong>Redis GEO:</strong> GEORADIUS tìm tài xế gần nhất. Driver online = GEOADD, offline = GEOREM.<br>
+        <strong>15s Timeout:</strong> Nếu driver không phản hồi trong 15s, auto broadcast driver tiếp theo.<br>
+        <strong>Job Types:</strong> type = RIDE / FOOD / PARCEL. Polymorphic ref_id.<br>
+        <strong>High Risk Sprint:</strong> S22 được xếp 1.5x thời gian vì DispatchService phức tạp.
+    </div>
+
+    <div class="st">10. Review & Moderation</div>
+    <p class="desc">Luồng đánh giá sản phẩm, report vi phạm, và admin moderation.</p>
+    <div class="db">
+        <div class="mermaid">
+            sequenceDiagram
+            actor User
+            actor Reporter
+            participant Review as ⭐ Review
+            participant Order as 📋 Order
+            participant Shop as 🏪 Shop
+            participant Admin as 👮 Admin
+            participant Notif as 🔔 Notification
+            User->>Review: POST /products/{id}/reviews (stars, text)
+            Review->>Order: verify user has DELIVERED order with this SKU
+            Order-->>Review: verified
+            Review->>Review: save review (status=PUBLISHED)
+            Review-->>User: reviewCreated
+            Shop->>Review: POST /reviews/{id}/reply
+            Review->>Review: save review_reply
+            Reporter->>Review: POST /reviews/{id}/report (reason)
+            Review->>Review: save review_report
+            Review->>Admin: create moderation_item(type=REVIEW)
+            Admin->>Admin: GET /admin/moderation/queue
+            Admin->>Review: POST /admin/reviews/{id}/moderate
+            alt Approve
+            Review->>Review: status = APPROVED
+            else Hide
+            Review->>Review: status = HIDDEN
+            Review->>Notif: notify author (review hidden)
+            else Delete
+            Review->>Review: soft delete
+            Review->>Notif: notify author (review removed)
+            end
+            User->>Review: POST /reviews/{id}/helpful (vote)
+            Review->>Review: save review_helpful
+            Note over User,Review: User chỉ có thể xóa review của mình trong 24h
+        </div>
+    </div>
+    <div class="note">
+        <strong>Prerequisite:</strong> Chỉ user có đơn DELIVERED chứa SKU đó mới được review. Cross-ref
+        order.orders.<br>
+        <strong>Moderation:</strong> Report tạo moderation_item trong admin queue. Admin resolve: approve / hide /
+        delete.<br>
+        <strong>Delete Window:</strong> User chỉ xóa review của mình trong 24h đầu.<br>
+        <strong>Shop Reply:</strong> MERCHANT+OWN có thể reply review của shop mình.
+    </div>
+
 </div>
-<div class="ft">SuperApp Sequence Diagrams · 6 System Interactions · Generated 2026-05-30</div>
+<div class="ft">SuperApp Sequence Diagrams · 10 System Interactions · Updated 2026-06-03</div>
 <script>mermaid.initialize({
     startOnLoad: true,
     theme: 'dark',

@@ -142,9 +142,13 @@
     <div class="db">
         <div class="mermaid">
             flowchart TD
-            A["🔍 Duyệt sản phẩm"] --> B["🛒 Thêm vào giỏ hàng"]
-            B --> C["📋 Checkout"]
-            C --> D{"🎫 Áp dụng Voucher?"}
+            A["🔍 Chọn sản phẩm"] --> B["🛒 Thêm vào giỏ hàng"]
+            B --> C["📋 Checkout Preview"]
+            C --> C1{"🛡️ Fraud Check"}
+            C1 -->|ALLOW| D{"🎫 Áp dụng Voucher?"}
+            C1 -->|BLOCK| C2["❌ Từ chối — cảnh báo Admin"]
+            C1 -->|REVIEW| C3["🔐 Yêu cầu 2FA"]
+            C3 --> D
             D -->|Có| E["Validate Voucher"]
             D -->|Không| F["Chọn phương thức thanh toán"]
             E --> F
@@ -158,20 +162,24 @@
             J --> L
             L --> M["📢 Thông báo Merchant"]
             M --> N["Merchant xác nhận"]
-            N --> O["📦 Đóng gói & Giao hàng"]
-            O --> P["🚚 Đang giao"]
-            P --> Q["✅ Hoàn tất"]
-            Q --> R["⭐ Đánh giá sản phẩm"]
+            N --> O["📦 Đóng gói"]
+            O --> P["🚚 SHIPPING"]
+            P --> Q["📬 DELIVERED"]
+            Q --> Q1["✅ User xác nhận — COMPLETED"]
+            Q1 --> R["⭐ Đánh giá sản phẩm"]
             style A fill:#1a3a2a,stroke:#22c55e
+            style C1 fill:#3a2a1a,stroke:#f59e0b
+            style C2 fill:#3a1a1a,stroke:#ef4444
             style L fill:#1a2a4a,stroke:#4f8eff
-            style Q fill:#1a3a2a,stroke:#22c55e
+            style Q1 fill:#1a3a2a,stroke:#22c55e
         </div>
     </div>
     <div class="note">
-        <strong>Modules tham gia:</strong> catalog → cart → promotion → order → payment → wallet → notification →
+        <strong>Modules tham gia:</strong> catalog → cart → ai.FraudClient → promotion → order → payment → wallet → notification →
         merchant → review<br>
+        <strong>Fraud Check:</strong> /checkout/preview gọi ai.FraudClient.score() trước khi place order. Decision: ALLOW / REVIEW_2FA / BLOCK.<br>
         <strong>Idempotency:</strong> orders.idempotency_key đảm bảo không tạo đơn trùng khi retry.<br>
-        <strong>Snapshot:</strong> order_items lưu product_name + unit_price tại thời điểm đặt hàng.
+        <strong>Status flow:</strong> PENDING→CONFIRMED→PACKED→SHIPPING→DELIVERED→COMPLETED.
     </div>
 
     <div class="st">2. Luồng Đặt Đồ Ăn</div>
@@ -323,12 +331,169 @@
     </div>
     <div class="note">
         <strong>Modules tham gia:</strong> identity → session → user<br>
+        <strong>Register (identity):</strong> POST /auth/register tạo user mới. Session chưa tồn tại.<br>
+        <strong>Login (session):</strong> POST /auth/login hoặc /auth/login/otp. Session owns login flow, KHÔNG phải identity.<br>
         <strong>RBAC:</strong> User được gán roles (USER/MERCHANT/DRIVER/ADMIN) với permissions cụ thể.<br>
         <strong>Login Attempt:</strong> login_attempts ghi nhận mọi lần đăng nhập để phát hiện brute force.
     </div>
 
 </div>
-<div class="ft">SuperApp Activity Diagrams · 6 Business Flows · Generated 2026-05-30</div>
+    <div class="st">7. Luồng Returns & Disputes (Đổi Trả / Khiếu Nại)</div>
+    <p class="desc">Quy trình khiếu nại đơn hàng, trao đổi giữa buyer-seller, admin phân xử, và hoàn tiền.</p>
+    <div class="db">
+        <div class="mermaid">
+            flowchart TD
+            A["📦 Đơn hàng DELIVERED/COMPLETED"] --> B{"❓ Vấn đề?"}
+            B -->|Khiếu nại| C["Tạo order_dispute"]
+            B -->|Trả hàng| D["Tạo order_return"]
+            C --> E["💬 Dispute thread messages"]
+            E --> F{"🤝 Tự giải quyết?"}
+            F -->|Có| G["Dispute RESOLVED"]
+            F -->|Không| H["⚖️ Escalate → Admin"]
+            H --> I{"Admin phân xử"}
+            I -->|Favor User| J["💰 Refund cho User"]
+            I -->|Favor Shop| K["Giữ nguyên — thông báo User"]
+            D --> L["Chọn order_return_items"]
+            L --> M["Gửi hàng trả lại"]
+            M --> N{"Merchant kiểm tra"}
+            N -->|Chấp nhận| O["💰 Refund"]
+            N -->|Từ chối| H
+            J --> P["📢 Thông báo các bên"]
+            O --> P
+            K --> P
+            style C fill:#3a2a1a,stroke:#f59e0b
+            style H fill:#3a1a1a,stroke:#ef4444
+            style J fill:#1a3a2a,stroke:#22c55e
+            style O fill:#1a3a2a,stroke:#22c55e
+        </div>
+    </div>
+    <div class="note">
+        <strong>Modules tham gia:</strong> returns → order → payment → admin → notification<br>
+        <strong>Dispute:</strong> order_disputes + order_dispute_messages tạo thread trao đổi giữa buyer và seller.<br>
+        <strong>Admin Resolve:</strong> POST /admin/disputes/{id}/resolve với favor=USER hoặc SHOP, kèm refund amount.
+    </div>
+
+    <div class="st">8. Luồng KYC Verification</div>
+    <p class="desc">Xác minh danh tính điện tử — quyết định hạn mức ví và quyền đăng ký merchant/driver.</p>
+    <div class="db">
+        <div class="mermaid">
+            flowchart TD
+            A["👤 User"] --> B["📄 Submit CCCD/Passport + Selfie"]
+            B --> C["kyc_documents status = PENDING"]
+            C --> D["📋 Admin KYC Queue"]
+            D --> E{"⚖️ Admin Review"}
+            E -->|Approve| F["status = APPROVED"]
+            E -->|Reject| G["status = REJECTED + lý do"]
+            G --> H["📢 Thông báo User — yêu cầu submit lại"]
+            F --> I["Cập nhật kyc_tier"]
+            I --> J["🔓 Mở khóa quyền lợi"]
+            J --> K["wallet_limits nâng hạn mức"]
+            J --> L["Cho phép đăng ký Merchant"]
+            J --> M["Cho phép đăng ký Driver"]
+            style F fill:#1a3a2a,stroke:#22c55e
+            style G fill:#3a1a1a,stroke:#ef4444
+            style I fill:#1a2a4a,stroke:#4f8eff
+        </div>
+    </div>
+    <div class="note">
+        <strong>Modules tham gia:</strong> user → admin → wallet → notification<br>
+        <strong>Gate-keeping:</strong> Merchant register (POST /merchant/register) và Driver register (POST /driver/register) đều yêu cầu KYC APPROVED.<br>
+        <strong>Tier:</strong> wallet_limits phân theo kyc_tier: BASIC (chưa KYC) / VERIFIED / PREMIUM.
+    </div>
+
+    <div class="st">9. Luồng Merchant Onboarding</div>
+    <p class="desc">Đăng ký làm merchant, tạo shop, bắt đầu bán hàng trên platform.</p>
+    <div class="db">
+        <div class="mermaid">
+            flowchart TD
+            A["👤 User KYC APPROVED"] --> B["POST /merchant/register"]
+            B --> C["Tạo merchants record"]
+            C --> D["Tạo shop trên catalog"]
+            D --> E["Cấu hình shipping_methods"]
+            E --> F["📦 Đăng sản phẩm đầu tiên"]
+            F --> G{"Admin verify shop?"}
+            G -->|Có| H["✅ Shop VERIFIED badge"]
+            G -->|Chưa| I["Shop hoạt động không badge"]
+            H --> J["🛒 Bắt đầu nhận đơn"]
+            I --> J
+            J --> K["📊 Dashboard KPI"]
+            K --> L["💰 merchant_payouts — rút tiền"]
+            style A fill:#1a2a4a,stroke:#4f8eff
+            style H fill:#1a3a2a,stroke:#22c55e
+            style L fill:#3a2a1a,stroke:#f59e0b
+        </div>
+    </div>
+    <div class="note">
+        <strong>Modules tham gia:</strong> merchant → identity → catalog → admin → wallet<br>
+        <strong>Prerequisite:</strong> KYC phải APPROVED trước khi đăng ký merchant.<br>
+        <strong>Payout:</strong> POST /merchant/payouts/withdraw để rút tiền thu được về tài khoản ngân hàng.
+    </div>
+
+    <div class="st">10. Luồng AI Chatbot (RAG Pipeline)</div>
+    <p class="desc">Tư vấn khách hàng bằng AI chatbot — RAG pipeline với vector search và streaming response.</p>
+    <div class="db">
+        <div class="mermaid">
+            flowchart TD
+            A["👤 User mở chatbot"] --> B["POST /ai/chatbot/sessions"]
+            B --> C["Tạo ai_session"]
+            C --> D["💬 Gửi tin nhắn"]
+            D --> E["Embed câu hỏi → vector"]
+            E --> F["🔍 Qdrant: tìm FAQ tương tự"]
+            F --> G["Xây dựng context (RAG)"]
+            G --> H{"🤖 LLM Generate"}
+            H -->|Non-stream| I["Trả response đầy đủ"]
+            H -->|Stream SSE| J["Stream từng token"]
+            I --> K["Lưu ai_message"]
+            J --> K
+            K --> L{"👍👎 User feedback?"}
+            L -->|Có| M["Lưu ai_feedback"]
+            L -->|Không| N["Tiếp tục chat"]
+            N --> D
+            style B fill:#2a1a3a,stroke:#8b5cf6
+            style F fill:#1a2a4a,stroke:#4f8eff
+            style H fill:#3a2a1a,stroke:#f59e0b
+        </div>
+    </div>
+    <div class="note">
+        <strong>Modules tham gia:</strong> ai → search (Qdrant) → catalog (product data)<br>
+        <strong>RAG:</strong> Admin ingest FAQ documents (POST /ai/chatbot/ingest) → chunk + embed vào Qdrant. User hỏi → retrieve top-K → generate.<br>
+        <strong>Streaming:</strong> SSE endpoint trả first token < 800ms. Circuit breaker bảo vệ LLM budget.
+    </div>
+
+    <div class="st">11. Luồng Driver Registration & Dispatch</div>
+    <p class="desc">Đăng ký tài xế, toggle online/offline, nhận job và xử lý dispatch lifecycle.</p>
+    <div class="db">
+        <div class="mermaid">
+            flowchart TD
+            A["👤 User KYC APPROVED"] --> B["POST /driver/register"]
+            B --> C["Tạo driver + thêm vehicles"]
+            C --> D["🟢 Toggle Online"]
+            D --> E["GEOADD Redis — vị trí sẵn sàng"]
+            E --> F["📡 Nhận Job Offer qua WebSocket"]
+            F --> G{"⏱️ Phản hồi trong 15s?"}
+            G -->|Accept| H["driver_job status = ACCEPTED"]
+            G -->|Reject/Timeout| I["Broadcast tài xế khác"]
+            I --> F
+            H --> J["🏍️ Di chuyển đến pickup"]
+            J --> K["ARRIVED tại pickup"]
+            K --> L["PICKED_UP — lấy khách/hàng"]
+            L --> M["🚀 Di chuyển + GPS tracking"]
+            M --> N["DELIVERED — hoàn tất"]
+            N --> O["💰 Ghi driver_earnings"]
+            O --> P["📊 Cập nhật incentive_progress"]
+            style D fill:#1a3a2a,stroke:#22c55e
+            style H fill:#1a2a4a,stroke:#4f8eff
+            style N fill:#1a3a2a,stroke:#22c55e
+            style I fill:#3a1a1a,stroke:#ef4444
+        </div>
+    </div>
+    <div class="note">
+        <strong>Modules tham gia:</strong> driver → identity → ride/food/parcel → wallet → notification<br>
+        <strong>Job Types:</strong> driver_jobs.type = RIDE / FOOD / PARCEL. Polymorphic ref_id trỏ đến ride/food_order/parcel.<br>
+        <strong>Status Flow:</strong> OFFERED → ACCEPTED → ARRIVED → PICKED_UP → DELIVERED.<br>
+        <strong>Earnings:</strong> driver_earnings ghi BASE + TIP + INCENTIVE cho mỗi job hoàn tất.
+    </div>
+<div class="ft">SuperApp Activity Diagrams · 11 Business Flows · Updated 2026-06-03</div>
 <script>mermaid.initialize({
     startOnLoad: true,
     theme: 'dark',
