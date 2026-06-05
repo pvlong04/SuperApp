@@ -1,22 +1,39 @@
 # Entity Catalog — SuperApp
 
-> Catalog đầy đủ các entity của hệ thống, gom theo domain. Mỗi entity có schema (Field / Type / Constraint / Mô tả) + ghi chú vận hành (owner, storage, cardinality, PII).
+> ⚠️ **DISCLAIMER (2026-06-04):** File này mô tả **schema thiết kế lý tưởng** (PostgreSQL, UUID, double-entry ledger, multi-warehouse).
+> Codebase thực tế đã implement **106 JPA entities** khác biệt đáng kể:
+>
+> | Trong file này | Codebase thực tế |
+> |---|---|
+> | PostgreSQL (UUID, TIMESTAMPTZ, JSONB) | **MySQL** (Long auto-increment, LocalDateTime, JSON) |
+> | `journal_entries` + `accounts` (double-entry) | **wallet_transactions** (append-only, balance_after) |
+> | `payment_intents`, `card_tokens` | **payments** + **payment_methods** + **transactions** |
+> | `sellers` + `seller_kyb` | **merchants** (module.merchant) + **shops** (module.catalog) |
+> | `product_variants` | **skus** (module.catalog) |
+> | `inventories` + `warehouses` (multi-warehouse) | **skus.stock** + **skus.version** (@Version) |
+> | Owner: `iam-service`, `ledger-service` | Owner: **module.identity**, **module.wallet** (Modular Monolith) |
+>
+> **Để xem schema THỰC TẾ theo code, tham khảo:**
+> - `erd_details.html` — ERD Mermaid diagram cho 106 entities
+> - `erd_fields_explained.html` — Giải thích từng field
+> - Source code: `src/main/java/org/example/supperapp/module/*/entity/`
+>
+> **BaseEntity (hầu hết entities extend):**
+> ```java
+> @MappedSuperclass
+> public abstract class BaseEntity {
+>     @Id @GeneratedValue(strategy = GenerationType.IDENTITY) Long id;
+>     @CreatedDate LocalDateTime createdAt;
+>     @LastModifiedDate LocalDateTime updatedAt;
+>     @CreatedBy String createdBy;
+>     @LastModifiedBy String updatedBy;
+> }
+> ```
+> **Ngoại lệ:** `User` dùng `UUID id` (GenerationType.UUID). Một số entity (Restaurant, Driver) tự quản lý `Long id` + `createdAt`.
 
-| Mục | Map đến |
-|---|---|
-| FinTech entities | `02-use-cases/fintech.md` §6 |
-| Marketplace entities | `02-use-cases/marketplace.md` §6 |
-| Delivery entities | `02-use-cases/delivery.md` §6 |
-| Cross-cutting entities | `02-use-cases/cross-domain.md` §9 |
+---
 
-**Quy ước:**
-
-- `Type` dùng kiểu PostgreSQL chuẩn (`UUID`, `VARCHAR(n)`, `TEXT`, `INT`, `BIGINT`, `DECIMAL(p,s)`, `BOOLEAN`, `TIMESTAMPTZ`, `JSONB`, `ENUM(...)`, `CHAR(n)`).
-- 🔒 = trường PII / nhạy cảm — phải mã hóa at-rest hoặc tokenize.
-- ✶ = bắt buộc index.
-- Mọi entity ngầm hiểu có `created_at TIMESTAMPTZ NOT NULL DEFAULT now()` và `updated_at TIMESTAMPTZ NOT NULL DEFAULT now()` trừ khi ghi rõ append-only.
-- **Owner** = service sở hữu (chỉ service đó được ghi).
-- **Cardinality (Y2)** = ước tính số dòng ở Year 2 (5M MAU).
+**Nội dung bên dưới là schema THIẾT KẾ ban đầu — dùng làm tham khảo, KHÔNG phải source of truth.**
 
 ---
 

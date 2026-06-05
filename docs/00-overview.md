@@ -100,12 +100,16 @@ Trong 3 năm: trở thành Top 3 Super App tại Việt Nam đo bằng **MAU + G
 
 - `00-overview.md` — *(this file)*
 - `01-business-requirements.md` — BRD chi tiết, NFR, KPI.
-- `02-use-cases/` — chi tiết theo từng domain.
-- `03-architecture/` — C4 model, ADR.
-- `04-domain-design/` — bounded context, ubiquitous language.
-- `05-data-design/` — ERD, event schema.
-- `06-api-design/` — OpenAPI, gRPC proto.
-- `07-non-functional.md` — SLA, capacity, security.
-- `08-roadmap.md` — timeline & sprint.
-- `09-compliance.md` — pháp lý VN.
-- `10-tech-stack.md` — quyết định công nghệ + ADR liên quan.
+- `02-use-cases/` — chi tiết theo từng domain (marketplace, delivery, fintech, cross-domain).
+- `04-domain-design/entities.md` — entity catalog, ERD Mermaid.
+- `06-api-design/api-catalog.md` — API catalog 275 endpoints.
+- `system-analysis.md` — phân tích toàn bộ hệ thống (106 entities, 20 modules, flows).
+- `erd_module_overview.html` — kiến trúc module (mở bằng trình duyệt).
+- `erd_details.html` — ERD chi tiết từng module.
+- `erd_fields_explained.html` — giải thích từng field.
+- `activity_diagrams.html` — sơ đồ hoạt động.
+- `sequence_diagrams.html` — sơ đồ tuần tự.
+- `business_overview.html` — tổng quan nghiệp vụ.
+- `learning/` — track tự học cho junior.
+- `skeleton/` — bộ khung dự án.
+- `git-pre-push-checklist.md` — quy tắc pre-push.

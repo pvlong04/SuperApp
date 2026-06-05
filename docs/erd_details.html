@@ -123,7 +123,7 @@
 <body>
 <div class="hd">
     <h1>📊 ERD Chi Tiết — 20 Modules</h1>
-    <p>Sơ đồ quan hệ thực thể cho từng module · 116 Entities · <a href="erd_module_overview.html">← Quay lại Tổng Quan</a></p>
+    <p>Sơ đồ quan hệ thực thể cho từng module · 106 Entities · <a href="erd_module_overview.html">← Quay lại Tổng Quan</a></p>
 </div>
 <div class="ct">
 
@@ -485,9 +485,9 @@
         </div>
     </div>
 
-    <div class="st">11. module-food (14 entities)</div>
+    <div class="st">11. module-food (13 entities)</div>
     <p class="desc">Nhà hàng, menu, tùy chọn món, đặt đồ ăn, đặt nhóm, khuyến mãi nhà hàng. Module lớn nhất hệ
-        thống. restaurant_cuisines là join table M:N giữa restaurants và cuisines.</p>
+        thống (13 JPA entities). Cuisines là danh mục loại ẩm thực.</p>
     <div class="db">
         <div class="mermaid">
             erDiagram
@@ -552,9 +552,9 @@
         </div>
     </div>
 
-    <div class="st">12. module-payment (6 entities)</div>
+    <div class="st">12. module-payment (7 entities)</div>
     <p class="desc">Thanh toán đa cổng (VNPay, MoMo, ZaloPay, Wallet, COD). payments.ref_type+ref_id là polymorphic ref
-        đến order/ride/food. bank_accounts đã chuyển sang module wallet (plan endpoint #11-13).</p>
+        đến order/ride/food. Bao gồm bank_accounts cho liên kết tài khoản ngân hàng.</p>
     <div class="db">
         <div class="mermaid">
             erDiagram
@@ -591,9 +591,9 @@
         </div>
     </div>
 
-    <div class="st">13. module-wallet (7 entities)</div>
+    <div class="st">13. module-wallet (4 entities)</div>
     <p class="desc">Ví điện tử với optimistic lock (@Version). wallet_transactions ghi log double-entry. QR token cho
-        chuyển tiền. wallet_bank_accounts cho liên kết tài khoản ngân hàng (micro-deposit verify). wallet_2fa cho TOTP riêng bảo vệ giao dịch ví.</p>
+        chuyển tiền. wallet_limits cho giới hạn theo KYC tier.</p>
     <div class="db">
         <div class="mermaid">
             erDiagram
@@ -616,21 +616,8 @@
             varchar token UK
             decimal amount
             timestamp expires_at }
-            wallet_bank_accounts { bigint id PK
-            bigint wallet_id FK
-            varchar bank_name
-            varchar account_number
-            boolean verified
-            varchar micro_deposit_status }
-            wallet_2fa { bigint id PK
-            bigint wallet_id FK
-            varchar totp_secret_enc
-            boolean enabled
-            timestamp enabled_at }
             wallets ||--o{ wallet_transactions : history
             wallets ||--o{ wallet_qr_tokens : generates
-            wallets ||--o{ wallet_bank_accounts : "linked banks"
-            wallets ||--o| wallet_2fa : secures
         </div>
     </div>
 
@@ -839,7 +826,7 @@
     </div>
 
 </div>
-<div class="ft">SuperApp ERD Details · 20 Modules · 116 Entities · Updated 2026-06-03</div>
+<div class="ft">SuperApp ERD Details · 20 Modules · 106 Entities · Updated 2026-06-04</div>
 <script>mermaid.initialize({
     startOnLoad: true,
     theme: 'dark',

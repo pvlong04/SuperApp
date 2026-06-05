@@ -61,31 +61,33 @@
 
 **Precondition:**
 - Customer logged in, có địa chỉ giao.
-- Có ≥ 1 restaurant online trong bán kính cấu hình (mặc định 5km).
+- Có >= 1 restaurant online trong bán kính cấu hình (mặc định 5km).
 
 **Main Flow:**
 
-1. Customer mở tab "Food" → hệ thống hiện danh sách restaurant gần (sort theo distance / rating / promotion).
-2. Customer chọn restaurant → xem menu → thêm món vào giỏ.
-3. Customer review giỏ → "Đặt đơn".
-4. Quote: hệ thống tính total = food cost + delivery fee + surge + small order fee – voucher.
+1. Customer mở tab "Food" -> hệ thống hiện danh sách restaurant gần (sort theo distance / rating / promotion).
+2. Customer chọn restaurant -> xem menu -> thêm món vào giỏ.
+3. Customer review giỏ -> "Đặt đơn".
+4. Quote: hệ thống tính total = food cost + delivery fee + surge + small order fee - voucher.
 5. Customer chọn phương thức thanh toán (Wallet default).
-6. Customer xác nhận → tạo `FoodOrder` trạng thái `WAITING_RESTAURANT`.
-7. Notification → restaurant nhận đơn (có 60s accept).
-8. Restaurant accept → trạng thái `PREPARING`.
+6. Customer xác nhận -> tạo `FoodOrder` trạng thái `PENDING`.
+7. Notification -> restaurant nhận đơn (có 60s accept).
+8. Restaurant accept -> trạng thái `CONFIRMED` -> bắt đầu `PREPARING`.
 9. **Parallel:** Dispatch engine tìm driver theo logic UC-DL-22.
-10. Khi chuẩn bị xong (~ETA-15p) → Driver đến pickup.
-11. Driver bấm "Đã nhận hàng" → trạng thái `IN_TRANSIT`.
-12. Driver tới nơi → bấm "Đã giao" → Customer xác nhận hoặc auto-confirm sau 10 phút.
-13. Trạng thái `COMPLETED` → settle cho restaurant + driver.
+10. Khi chuẩn bị xong -> Driver đến pickup -> trạng thái `ASSIGNED`.
+11. Driver bấm "Đã nhận hàng" -> trạng thái `PICKED_UP`.
+12. Driver tới nơi -> bấm "Đã giao" -> trạng thái `DELIVERED` -> Customer xác nhận hoặc auto-confirm sau 10 phút.
+13. Settle cho restaurant + driver.
+
+> **FoodOrderStatus enum thực tế:** `PENDING` -> `CONFIRMED` -> `PREPARING` -> `ASSIGNED` -> `PICKED_UP` -> `DELIVERED` | `CANCELLED`
 
 **Alternate Flows:**
 
-- A1. Restaurant không accept trong 60s → tự reject → Customer được thông báo + hoàn tiền.
-- A2. Restaurant out-of-stock món → đề xuất món thay thế hoặc hủy đơn (refund).
-- A3. Không tìm được driver trong 5 phút → mở rộng bán kính / tăng surge → nếu vẫn không có sau 10 phút → hủy đơn + refund + voucher xin lỗi.
-- A4. Driver hủy giữa chừng → re-dispatch + thông báo customer.
-- A5. Customer hủy trước khi restaurant accept → refund full. Sau accept → trừ phí món đã chuẩn bị.
+- A1. Restaurant không accept trong 60s -> tự reject -> Customer được thông báo + hoàn tiền.
+- A2. Restaurant out-of-stock món -> đề xuất món thay thế hoặc hủy đơn (refund).
+- A3. Không tìm được driver trong 5 phút -> mở rộng bán kính / tăng surge -> nếu vẫn không có sau 10 phút -> hủy đơn + refund + voucher xin lỗi.
+- A4. Driver hủy giữa chừng -> re-dispatch + thông báo customer.
+- A5. Customer hủy trước khi restaurant accept -> refund full. Sau accept -> trừ phí món đã chuẩn bị.
 
 **Business Rules:**
 - BR-DL-01.1: Restaurant online phải có giờ mở cửa khớp + đủ pin GPS POS.
@@ -98,7 +100,7 @@
 ### UC-DL-02 — Gọi xe (Ride)
 
 **Khác Food ở chỗ:**
-- Không có "restaurant" — chỉ pickup → drop-off.
+- Không có "restaurant" — chỉ pickup -> drop-off.
 - ETA quote dựa trên route + traffic.
 - Customer có thể chọn loại xe: bike, car-4, car-7.
 - Có "share ride" optional (Year 2).
@@ -108,13 +110,15 @@
 2. Quote giá + ETA + danh sách loại xe.
 3. Customer chọn loại + "Đặt xe".
 4. Dispatch matching driver gần nhất phù hợp (UC-DL-22).
-5. Driver accept → hiển thị biển số, ảnh driver, ETA tới pickup.
+5. Driver accept -> hiển thị biển số, ảnh driver, ETA tới pickup.
 6. Customer + Driver in-app chat / call ẩn danh.
-7. Driver tới pickup → bấm "Đón khách" → trip start.
-8. Tới drop-off → "Kết thúc chuyến" → thanh toán + rating.
+7. Driver tới pickup -> bấm "Đón khách" -> trip start.
+8. Tới drop-off -> "Kết thúc chuyến" -> thanh toán + rating.
+
+> **RideStatus enum thực tế:** `PENDING` -> `MATCHING` -> `MATCHED` -> `ARRIVED` -> `IN_PROGRESS` -> `COMPLETED` | `CANCELLED`
 
 **Quy tắc đặc biệt:**
-- Pickup window: 5 phút sau driver tới, không thấy khách → driver được phép no-show + tính phí 50% (customer KYC ≥ 1).
+- Pickup window: 5 phút sau driver tới, không thấy khách -> driver được phép no-show + tính phí 50% (customer KYC >= 1).
 - Bike: max 1 hành khách.
 
 ---
@@ -142,15 +146,16 @@ score = w1 * (1 / distance_to_pickup)
 1. Order vào queue dispatch của zone tương ứng.
 2. Engine fetch top-K candidate (default K=5) sắp xếp theo score.
 3. Gửi notification offer cho candidate #1 (TTL 12s).
-4. Driver accept trong TTL → assigned.
-5. Driver reject hoặc timeout → offer cho candidate #2, lặp lại đến K.
-6. Hết K không có ai → re-fetch + mở rộng bán kính → retry tối đa 3 vòng.
-7. Hết 3 vòng vẫn fail → escalate "no-driver-found" → trigger UC-DL-01 A3.
+4. Driver accept trong TTL -> assigned.
+5. Driver reject hoặc timeout -> offer cho candidate #2, lặp lại đến K.
+6. Hết K không có ai -> re-fetch + mở rộng bán kính -> retry tối đa 3 vòng.
+7. Hết 3 vòng vẫn fail -> escalate "no-driver-found" -> trigger UC-DL-01 A3.
 
-**Mô hình triển khai:**
-- Geospatial index dùng Redis GEO hoặc H3 cells.
-- Stream cập nhật driver location (5s/lần) qua Kafka topic `driver.location.stream`.
-- Dispatch engine = consumer + Akka cluster (hoặc Kafka Streams).
+**Mô hình triển khai (Modular Monolith):**
+- Geospatial index dùng **Redis GEO** (GEOADD/GEORADIUS/GEOREM).
+- Driver cập nhật vị trí mỗi 5s qua REST API (POST /driver/location).
+- Dispatch logic nằm trong `module.driver.service` — gọi trực tiếp từ ride/food module.
+- Job offer gửi qua **WebSocket** (/ws/v1/driver/jobs).
 
 **NFR:**
 - p99 thời gian từ "đặt đơn" đến "có driver accept": < 30s.
@@ -165,72 +170,81 @@ score = w1 * (1 / distance_to_pickup)
 2. eKYC chuyên biệt: CCCD + GPLX + đăng ký xe + bảo hiểm xe.
 3. Background check (qua đối tác).
 4. Training online + quiz.
-5. Admin duyệt → active, được nhận đơn.
+5. Admin duyệt -> active, được nhận đơn.
 
 **Quy tắc:**
 - Driver phải nâng cấp KYC để rút tiền > 5 triệu/ngày.
-- Vi phạm SLA 3 lần / tháng → cảnh báo; 6 lần → suspend.
+- Vi phạm SLA 3 lần / tháng -> cảnh báo; 6 lần -> suspend.
 
 ---
 
 ## 4. State Diagrams
 
-### Food Order
+### Food Order (FoodOrderStatus enum)
 ```
-[ DRAFT ] → [ WAITING_RESTAURANT ] ──60s no accept──> [ CANCELLED ]
-                  │ accept
-                  ▼
-            [ PREPARING ]
-                  │ ready + driver picked
-                  ▼
-            [ IN_TRANSIT ]
-                  │ delivered
-                  ▼
-            [ COMPLETED ]
+[ PENDING ] ---60s no accept---> [ CANCELLED ]
+     | restaurant accept
+     v
+[ CONFIRMED ] --> [ PREPARING ]
+                       | driver assigned
+                       v
+                 [ ASSIGNED ]
+                       | driver picked up
+                       v
+                 [ PICKED_UP ]
+                       | delivered
+                       v
+                 [ DELIVERED ]
 ```
 
-### Ride Trip
+### Ride Trip (RideStatus enum)
 ```
-[ REQUESTED ] → [ DRIVER_ASSIGNED ] → [ DRIVER_ARRIVING ]
-                                            │ driver at pickup
-                                            ▼
-                                        [ WAITING_CUSTOMER ]
-                                            │ pickup
-                                            ▼
-                                        [ ON_TRIP ]
-                                            │ drop-off
-                                            ▼
-                                        [ COMPLETED ]
+[ PENDING ] --> [ MATCHING ] --> [ MATCHED ]
+                                      | driver arrives at pickup
+                                      v
+                                 [ ARRIVED ]
+                                      | trip starts
+                                      v
+                                 [ IN_PROGRESS ]
+                                      | drop-off
+                                      v
+                                 [ COMPLETED ]
 ```
 
 ---
 
-## 5. Events (Kafka)
+## 5. Events (Spring ApplicationEvent)
 
-| Event | Topic | Notes |
+> **Lưu ý:** Hệ thống là **Modular Monolith** (1 Spring Boot app). KHÔNG dùng Kafka.
+> Các module giao tiếp qua **Spring ApplicationEvent** và **method call** nội bộ.
+
+| Event | Publisher (module) | Listener (module) |
 |---|---|---|
-| FoodOrderCreated | `delivery.food.created` | trigger dispatch |
-| RideRequested | `delivery.ride.requested` | trigger dispatch |
-| DriverAssigned | `delivery.driver.assigned` | notify customer |
-| DriverLocationUpdated | `delivery.driver.location` | high-throughput stream |
-| TripCompleted | `delivery.trip.completed` | trigger payment capture + settlement |
-| TripCancelled | `delivery.trip.cancelled` | reason metadata |
-| SurgeChanged | `delivery.surge.changed` | per zone |
+| FoodOrderCreatedEvent | food | driver (trigger dispatch), notification |
+| RideRequestedEvent | ride | driver (trigger dispatch), notification |
+| DriverAssignedEvent | driver | food/ride, notification |
+| DriverLocationUpdatedEvent | driver | ride (save ride_locations) |
+| TripCompletedEvent | ride/food | payment, notification, driver (earnings) |
+| TripCancelledEvent | ride/food | payment (refund), notification |
 
 ---
 
-## 6. Service liên quan
+## 6. Modules liên quan (Modular Monolith)
 
-| Service | Trách nhiệm |
-|---|---|
-| `trip-service` | Aggregate trip/order, state machine |
-| `dispatch-service` | Matching engine |
-| `pricing-fare-service` | Quote, surge |
-| `driver-service` | Driver profile, status, vehicle |
-| `restaurant-service` | Restaurant + menu |
-| `geo-service` | Routing, ETA, geocoding (adapter sang Google/Mapbox) |
-| `location-stream-service` | High-throughput driver position |
-| `notification-service` | Shared |
-| `tracking-service` | Customer xem map real-time (WebSocket) |
+> Tất cả là **modules trong cùng 1 Spring Boot app**, KHÔNG phải microservices riêng biệt.
 
-Chi tiết kiến trúc dispatch và streaming sẽ ở `04-domain-design/delivery.md`.
+| Module | Package | Trách nhiệm |
+|---|---|---|
+| `ride` | `module.ride` | Ride booking, multi-stop, GPS tracking, rating, parcel (5 entities) |
+| `food` | `module.food` | Restaurant, menu, food orders, group order (13 entities) |
+| `driver` | `module.driver` | Driver profile, vehicles, job dispatch, earnings, incentive (7 entities) |
+| `payment` | `module.payment` | Payment processing, webhook, refund (7 entities) |
+| `wallet` | `module.wallet` | Digital wallet, driver balance credit (4 entities) |
+| `notification` | `module.notification` | Push/Email/SMS multi-channel (3 entities) |
+
+**Infrastructure:**
+- `infrastructure.geo` — GoongMapService (routing, ETA, geocoding)
+- **Redis GEO** — driver location tracking (GEOADD/GEORADIUS)
+- **WebSocket** — real-time tracking + driver job offers
+
+Chi tiết entity schema xem tại `04-domain-design/entities.md`.

@@ -132,11 +132,11 @@
 
 ### 4.3 Scalability
 - Mục tiêu Year 2: chịu **5M MAU**, peak 50K RPS, 10K concurrent rides.
-- Horizontal scale mọi service, no sticky session.
+- Horizontal scale khi chuyển sang microservices; hiện tại là Modular Monolith.
 - Database sharded khi cần (Order, Ledger, Tracking).
 
 ### 4.4 Security
-- mTLS giữa các service (Istio).
+- Cross-module communication qua Spring ApplicationEvent + method call (Modular Monolith).
 - Tất cả PII mã hóa at-rest (AES-256) + in-transit (TLS 1.3).
 - Số thẻ KHÔNG lưu raw — chỉ token (PCI DSS scope).
 - Secret quản lý qua Vault, không hardcode.
@@ -161,7 +161,7 @@
 - Metric: Prometheus + Grafana.
 - Log: structured JSON → Loki/ELK.
 - Trace: OpenTelemetry → Jaeger/Tempo.
-- Mỗi service phải có: dashboard, alert, runbook, SLO.
+- Mỗi module phải có: dashboard, alert, runbook, SLO.
 
 ### 4.8 DR / BCP
 - RPO ≤ 5 phút cho Wallet/Ledger; ≤ 1h cho khác.
@@ -224,11 +224,11 @@
 
 ## 8. Phụ lục: Trace Matrix (sample)
 
-| Business Req | Use Case | Service liên quan | API |
+| Business Req | Use Case | Module liên quan | API |
 |---|---|---|---|
-| BR-MP-06 | UC-MP-Checkout | Order-MP, Wallet, Ledger | POST /orders, POST /wallet/debit |
-| BR-FT-04 | UC-FT-P2P-Transfer | Wallet, Ledger, Notification | POST /wallet/transfers |
-| BR-DL-05 | UC-DL-Matching | Matching, Driver, Geo | gRPC MatchDriver |
+| BR-MP-06 | UC-MP-Checkout | order, wallet, payment | POST /orders, walletService.debit() |
+| BR-FT-04 | UC-FT-P2P-Transfer | wallet, notification | POST /wallet/transfers |
+| BR-DL-05 | UC-DL-Matching | driver, ride, food | driverService.findCandidates() |
 | ... | ... | ... | ... |
 
 > Trace matrix đầy đủ sẽ generate tự động từ OpenAPI + use case khi vào phase implementation.

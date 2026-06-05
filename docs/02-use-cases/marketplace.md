@@ -53,7 +53,7 @@
 
 **Mục đích:** Customer hoàn tất đặt mua các sản phẩm trong giỏ.
 
-**Actor:** Customer (primary), Seller, Wallet Service, Inventory Service.
+**Actor:** Customer (primary), Seller, module-wallet, module-catalog (stock).
 
 **Precondition:**
 - Customer đã đăng nhập.
@@ -79,17 +79,17 @@
    - Tổng tiền breakdown.
 3. Customer chọn voucher → hệ thống validate (chưa dùng, còn hiệu lực, đủ điều kiện).
 4. Customer xác nhận "Đặt hàng".
-5. Hệ thống thực thi **Saga "Place Order"**:
-   - Bước 1: `Inventory.reserve(skuIds)` — giữ chỗ.
-   - Bước 2: `Pricing.finalQuote()` — chốt giá.
-   - Bước 3: `Payment.authorize(orderId, amount)`:
-     - Nếu Wallet: gọi `Wallet.debit(...)` → tạo ledger entry.
-     - Nếu Card: gọi PSP authorize, ledger entry pending.
-   - Bước 4: `Order.create(...)` — persist order với trạng thái `PENDING_CONFIRM`.
-   - Bước 5: Publish event `OrderPlaced` lên Kafka.
-6. Notification gửi:
+5. Hệ thống xử lý **trong cùng 1 transaction** (Modular Monolith):
+   - Bước 1: `catalog.Sku` — check stock + optimistic lock (`@Version`).
+   - Bước 2: Tính giá + áp voucher (`promotion` module).
+   - Bước 3: Thanh toán:
+     - Nếu Wallet: gọi `wallet` module debit → tạo `wallet_transaction`.
+     - Nếu VNPay/MoMo: tạo `payment` (status=PENDING) → redirect gateway.
+   - Bước 4: `order.Order.create(...)` — persist order + `order_items` snapshot.
+   - Bước 5: Publish Spring `ApplicationEvent` cho notification module.
+6. Notification gửi (module-notification listen Spring Event):
    - Customer: "Đặt hàng thành công, mã #XXX".
-   - Seller: push + email "Có đơn mới".
+   - Seller: push notification "Có đơn mới".
 
 **Alternate Flows:**
 
@@ -105,7 +105,7 @@
 - BR-MP-05.2: Voucher chỉ apply cho seller áp dụng + còn quota.
 - BR-MP-05.3: COD chỉ áp dụng cho đơn ≤ 5 triệu VND và customer KYC level ≥ 1.
 - BR-MP-05.4: Reserve inventory có TTL = 15 phút; sau TTL nếu chưa thanh toán xong → release.
-- BR-MP-05.5: Order ở trạng thái `PENDING_CONFIRM` tối đa 24h chờ seller xác nhận; quá → auto-cancel + refund.
+- BR-MP-05.5: Order ở trạng thái `PENDING` tối đa 24h chờ seller xác nhận; quá → auto-cancel + refund.
 
 **NFR liên quan:**
 - p99 < 2s end-to-end.
@@ -125,7 +125,7 @@
 4. Khi đơn ở giai đoạn giao hàng → hiển thị bản đồ real-time (qua Delivery domain).
 
 **Business Rules:**
-- Trạng thái đơn: `PENDING_CONFIRM` → `CONFIRMED` → `PACKED` → `PICKED_UP` → `IN_TRANSIT` → `DELIVERED` → `COMPLETED` (sau 3 ngày auto-complete nếu không khiếu nại) → `RETURNED` / `REFUNDED` (alt).
+- Trạng thái đơn: `PENDING` → `CONFIRMED` → `PACKED` → `SHIPPING` → `DELIVERED` → `COMPLETED` (theo `order.Order` entity trong codebase).
 - Customer có thể chat đến khi đơn `COMPLETED + 7 ngày`.
 
 ---
@@ -184,66 +184,66 @@
 
 ---
 
-## 4. State Diagram — Order
+## 4. State Diagram — Order (theo entity hiện tại)
 
 ```
 [ DRAFT (cart) ]
        │ checkout
        ▼
-[ PENDING_CONFIRM ] ──auto 24h──> [ CANCELLED ]
+[ PENDING ] ──auto cancel──> [ CANCELLED ]
        │ seller confirm
        ▼
 [ CONFIRMED ] ──customer cancel──> [ CANCELLED ]
        │ seller pack
        ▼
-[ PACKED ] ──seller cancel──> [ CANCELLED ]
+[ PACKED ]
        │ shipper pickup
        ▼
-[ PICKED_UP ]
-       │ in transit
-       ▼
-[ IN_TRANSIT ]
+[ SHIPPING ]
        │ delivered
        ▼
 [ DELIVERED ]
-       │ 3 days no claim
+       │ confirm received
        ▼
 [ COMPLETED ]
-       │ return request
-       ▼
-[ RETURN_IN_PROGRESS ] → [ REFUNDED ]
 ```
 
----
-
-## 5. Events phát sinh (Kafka topics)
-
-| Event | Topic | Producer | Consumer |
-|---|---|---|---|
-| OrderPlaced | `marketplace.order.placed` | Order-MP | Notification, Loyalty, Analytics |
-| OrderConfirmed | `marketplace.order.confirmed` | Order-MP | Notification, Inventory |
-| OrderShipped | `marketplace.order.shipped` | Order-MP | Notification, Delivery |
-| OrderDelivered | `marketplace.order.delivered` | Order-MP | Notification, Loyalty, Settlement |
-| OrderRefunded | `marketplace.order.refunded` | Order-MP | Wallet, Loyalty, Analytics |
-| PaymentAuthorized | `fintech.payment.authorized` | Payment | Order-MP |
-| PaymentCaptured | `fintech.payment.captured` | Payment | Order-MP, Settlement |
-| InventoryReserved | `marketplace.inventory.reserved` | Inventory | Order-MP |
+> Lưu ý: Trạng thái được track qua `order_history` (from_status → to_status).
+> Returns/Disputes xử lý qua module `returns` riêng biệt.
 
 ---
 
-## 6. Service liên quan (sơ bộ)
+## 5. Events (Spring ApplicationEvent)
 
-| Service | Trách nhiệm chính |
-|---|---|
-| `catalog-service` | Product, variant, category, attribute |
-| `inventory-service` | Stock, reserve, release, multi-warehouse |
-| `cart-service` | Giỏ hàng (Redis-backed) |
-| `order-mp-service` | Order aggregate, saga orchestrator |
-| `pricing-mp-service` | Giá, phí ship, voucher engine |
-| `seller-service` | Seller profile, KYB, payout config |
-| `review-service` | Rating, review, Q&A |
-| `recommendation-service` | "For you", "trending" |
-| `search-service` | Elasticsearch wrapper |
-| `promotion-service` | Voucher, flash-sale, bundle |
+> **Lưu ý:** Hệ thống hiện tại là **Modular Monolith** (1 Spring Boot app), KHÔNG dùng Kafka.
+> Các module giao tiếp qua **Spring ApplicationEvent** (in-process) và **method call** qua API interface.
 
-Chi tiết design service đi vào `04-domain-design/marketplace.md`.
+| Event | Publisher (module) | Listener (module) |
+|---|---|---|
+| OrderPlacedEvent | order | notification, promotion |
+| OrderConfirmedEvent | order | notification |
+| OrderShippedEvent | order | notification |
+| OrderDeliveredEvent | order | notification, review (enable review) |
+| PaymentCompletedEvent | payment | order, wallet, notification |
+| WebhookReceivedEvent | payment | payment (process callback) |
+
+---
+
+## 6. Modules liên quan (Modular Monolith)
+
+> Tất cả là **modules trong cùng 1 Spring Boot app**, KHÔNG phải microservices riêng biệt.
+
+| Module | Package | Trách nhiệm chính |
+|---|---|---|
+| `catalog` | `module.catalog` | Category, Shop, Product, SKU (10 entities), stock management |
+| `cart` | `module.cart` | Cart per-user, saved-for-later (3 entities) |
+| `order` | `module.order` | Order lifecycle, order_items snapshot, shipment (6 entities) |
+| `payment` | `module.payment` | Multi-gateway, webhook, refund (7 entities) |
+| `promotion` | `module.promotion` | Voucher, flash sale, loyalty (9 entities) |
+| `merchant` | `module.merchant` | Merchant onboarding, payout (4 entities) |
+| `review` | `module.review` | Rating, images, reply, report (5 entities) |
+| `returns` | `module.returns` | Dispute, returns, admin resolution (4 entities) |
+| `search` | `module.search` | FTS + Qdrant vector search (2 entities) |
+| `ai` | `module.ai` | Recommendations, chatbot (6 entities) |
+
+Chi tiết entity schema xem tại `04-domain-design/entities.md`.

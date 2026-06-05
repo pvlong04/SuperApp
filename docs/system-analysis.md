@@ -98,7 +98,7 @@ Mang đến **một tài khoản số duy nhất** giúp người dùng Việt N
 - Food: module lớn nhất (13 entities), hỗ trợ group order qua join_code
 - WebSocket cho real-time tracking (rides, food orders, driver jobs)
 
-### 2.5 🟣 Platform (5 modules · 13 entities · 75 endpoints)
+### 2.5 🟣 Platform (5 modules · 20 entities · 75 endpoints)
 
 | Module | Entities | Endpoints | Chức năng |
 |---|---|---|---|
@@ -127,7 +127,7 @@ Mang đến **một tài khoản số duy nhất** giúp người dùng Việt N
 | Commerce | catalog, cart, order, returns, review | 28 | 26% |
 | Finance | payment, wallet, promotion, merchant | 24 | 23% |
 | Mobility | driver, ride, food | 25 | 24% |
-| Platform | chat, notification, search, ai, admin | 13 | 12% |
+| Platform | chat, notification, search, ai, admin | 20 | 19% |
 | **Total** | **20** | **106** | **100%** |
 
 ### 3.2 Cross-Module Reference Strategy
@@ -439,4 +439,4 @@ SuperApp là một hệ thống **Modular Monolith** với 20 bounded contexts, 
 
 ---
 
-*Generated: 2026-05-30 · SuperApp System Analysis v1.0*
+*Generated: 2026-06-04 · SuperApp System Analysis v1.1*

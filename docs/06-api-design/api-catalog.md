@@ -1,6 +1,9 @@
 # API Catalog — SuperApp
 
-> Danh sách đầy đủ endpoint REST / gRPC / WebSocket / Kafka topic của hệ thống, gom theo domain. Mỗi endpoint có: method + path, mô tả, auth, idempotency, request, response, error.
+> Danh sách đầy đủ endpoint REST / WebSocket của hệ thống, gom theo module. Mỗi endpoint có: method + path, mô tả, auth, idempotency, request, response, error.
+> 
+> ⚠️ **Lưu ý kiến trúc (2026-06-04):** Hệ thống là **Modular Monolith** (1 Spring Boot app, 20 modules). KHÔNG dùng gRPC hay Kafka.
+> Giao tiếp cross-module qua **method call nội bộ** và **Spring ApplicationEvent**.
 
 | Mục | Map đến |
 |---|---|
@@ -10,7 +13,7 @@
 | Marketplace APIs | §4 |
 | Delivery APIs | §5 |
 | Cross-cutting APIs | §6 |
-| Kafka topics (event API) | §7 |
+| Spring Events (thay thế Kafka) | §7 |
 
 ---
 
@@ -20,7 +23,7 @@
 
 - External (Customer / Driver / Merchant): `https://api.superapp.vn`
 - Admin: `https://admin-api.superapp.vn`
-- Internal service-to-service: gRPC qua `*.svc.cluster.local` (mTLS Istio)
+- Internal cross-module: method call trực tiếp trong cùng JVM (Modular Monolith)
 
 ### 1.2 Versioning
 
@@ -97,7 +100,7 @@
 
 ## 2. IAM / Auth APIs
 
-**Owner service:** `iam-service`
+**Owner module:** `module.identity` + `module.session` + `module.user`
 
 ### 2.1 Đăng ký & đăng nhập
 
@@ -169,7 +172,7 @@ Errors: `OTP_INVALID`, `OTP_EXPIRED`, `OTP_TOO_MANY_ATTEMPTS`.
 
 ### 2.4 KYC
 
-**Owner service:** `kyc-service`
+**Owner module:** `module.user` (KycDocument entity)
 
 | Method | Path | Mô tả | Auth |
 |---|---|---|---|
@@ -198,7 +201,7 @@ Errors: `OTP_INVALID`, `OTP_EXPIRED`, `OTP_TOO_MANY_ATTEMPTS`.
 
 ## 3. Wallet / FinTech APIs
 
-**Owner services:** `wallet-service`, `payment-service`, `card-service`, `bank-link-service`, `settlement-service`, `reconciliation-service`
+**Owner modules:** `module.wallet` (4 entities), `module.payment` (7 entities)
 
 ### 3.1 Wallet
 
@@ -293,7 +296,7 @@ Errors:
 
 ### 3.6 Card management
 
-**Owner:** `card-service`
+**Owner:** `module.payment` (PaymentMethodEntity)
 
 | Method | Path | Mô tả | Auth |
 |---|---|---|---|
@@ -307,7 +310,7 @@ Errors:
 
 ### 3.7 Bank account linking
 
-**Owner:** `bank-link-service`
+**Owner:** `module.payment` (BankAccount entity)
 
 | Method | Path | Mô tả | Auth | Idem |
 |---|---|---|---|---|
@@ -324,27 +327,25 @@ Errors:
 | POST | /v1/wallet/refunds | Trigger refund (internal call từ order/trip) | INTERNAL | ✅ |
 | GET | /v1/wallet/refunds/{id} | Trạng thái | USER/INTERNAL | — |
 
-### 3.9 Internal — Settlement & Reconciliation
+### 3.9 Internal — Settlement & Admin
+
+> Cross-module calls dùng **method call trực tiếp** (cùng JVM), KHÔNG dùng gRPC.
 
 | Method | Path | Mô tả | Auth |
 |---|---|---|---|
-| POST | (internal gRPC) `payment.Authorize` | Authorize payment | mTLS |
-| POST | (internal gRPC) `payment.Capture` | Capture | mTLS |
-| POST | (internal gRPC) `wallet.Debit` | Trừ ví | mTLS |
-| POST | (internal gRPC) `wallet.Credit` | Cộng ví | mTLS |
-| POST | (internal gRPC) `ledger.Post` | Ghi journal entries (DR=CR check) | mTLS |
+| (internal) | `walletService.debit(...)` | Trừ ví — gọi từ order/food/ride module | N/A |
+| (internal) | `walletService.credit(...)` | Cộng ví — gọi từ payment module | N/A |
+| (internal) | `paymentService.processPayment(...)` | Xử lý thanh toán | N/A |
 | POST | /v1/admin/settlement/runs | Trigger payout batch | ADMIN |
 | GET | /v1/admin/settlement/runs/{id} | Trạng thái batch | ADMIN |
-| GET | /v1/admin/reconciliation/{date} | Báo cáo recon | ADMIN |
-| POST | /v1/admin/reconciliation/{id}/resolve | Resolve discrepancy | ADMIN |
 
 ### 3.10 Fraud / Risk
 
-**Owner:** `risk-service`
+**Owner:** `module.ai` (FraudAlert, FraudFeatureLog entities)
 
 | Method | Path | Mô tả | Auth |
 |---|---|---|---|
-| POST | (internal gRPC) `risk.ScoreTransaction` | Score 1 TX trước khi post | mTLS |
+| (internal) | `aiService.scoreFraudRisk(tx)` | Score 1 TX trước khi post | N/A |
 | GET | /v1/admin/fraud/cases | List case | ADMIN (Risk) |
 | GET | /v1/admin/fraud/cases/{id} | Detail | ADMIN |
 | POST | /v1/admin/fraud/cases/{id}/decide | Approve / reject | ADMIN |
@@ -356,7 +357,7 @@ Errors:
 
 ## 4. Marketplace APIs
 
-**Owner services:** `catalog-service`, `inventory-service`, `cart-service`, `order-mp-service`, `pricing-mp-service`, `search-service`, `review-service`, `promotion-service`, `seller-service`
+**Owner modules:** `module.catalog` (10), `module.cart` (3), `module.order` (6), `module.payment` (7), `module.promotion` (9), `module.merchant` (4), `module.review` (5), `module.returns` (4), `module.search` (2)
 
 ### 4.1 Catalog (public)
 
@@ -433,7 +434,7 @@ Response 201:
 {
   "data": {
     "orders": [
-      { "id": "uuid", "seller_id": "...", "total": 250000, "status": "PENDING_CONFIRM" }
+      { "id": "uuid", "seller_id": "...", "total": 250000, "status": "PENDING" }
     ],
     "payment": { "intent_id": "uuid", "status": "AUTHORIZED" }
   }
@@ -541,7 +542,7 @@ Errors:
 
 ## 5. Delivery APIs
 
-**Owner services:** `trip-service`, `dispatch-service`, `pricing-fare-service`, `driver-service`, `restaurant-service`, `geo-service`, `location-stream-service`, `tracking-service`
+**Owner modules:** `module.ride` (5), `module.food` (13), `module.driver` (7). Infrastructure: `infrastructure.geo` (GoongMapService), Redis GEO (driver location)
 
 ### 5.1 Food order (Customer)
 
@@ -635,7 +636,7 @@ Response:
 
 ### 5.6 Driver app
 
-**Owner:** `driver-service`, `trip-service`, `dispatch-service`, `location-stream-service`
+**Owner:** `module.driver` + `module.ride`
 
 | Method | Path | Mô tả | Auth |
 |---|---|---|---|
@@ -666,7 +667,7 @@ Idem: KHÔNG (chấp nhận lỗi nhỏ, ưu tiên throughput).
 
 ### 5.7 Restaurant portal
 
-**Owner:** `restaurant-service`
+**Owner:** `module.food` (Restaurant entity)
 
 | Method | Path | Mô tả | Auth |
 |---|---|---|---|
@@ -700,18 +701,18 @@ Idem: KHÔNG (chấp nhận lỗi nhỏ, ưu tiên throughput).
 | POST | /v1/admin/delivery/drivers/{id}/approve | Duyệt driver |
 | POST | /v1/admin/delivery/drivers/{id}/suspend | Đình chỉ |
 
-### 5.9 Internal gRPC (dispatch + geo)
+### 5.9 Internal method calls (cross-module)
 
-| Service / Method | Mô tả |
-|---|---|
-| `dispatch.FindCandidates(orderId)` | Tìm K driver phù hợp |
-| `dispatch.OfferDriver(driverId, orderId)` | Push offer (qua WS service) |
-| `dispatch.OnAccept` / `OnReject` | Driver response |
-| `geo.GetEta(origin, dest)` | ETA |
-| `geo.GetRoute(origin, dest)` | Route polyline |
-| `geo.GeocodeAddress(text)` | Address → lat/lng |
-| `pricing.QuoteFare(serviceType, distance, surge)` | Fare quote |
-| `pricing.GetSurge(zoneId, serviceType)` | Get surge multiplier |
+> Modular Monolith: giao tiếp nội bộ qua **method call** và **Spring ApplicationEvent**.
+
+| Caller (module) | Method call | Mô tả |
+|---|---|---|
+| ride/food | `driverService.findCandidates(orderId)` | Tìm K driver phù hợp |
+| ride/food | `driverService.offerJob(driverId, orderId)` | Gửi offer qua WebSocket |
+| ride/food | `geoService.getEta(origin, dest)` | Tính ETA |
+| ride/food | `geoService.getRoute(origin, dest)` | Route polyline |
+| order/food/ride | `paymentService.processPayment(...)` | Xử lý thanh toán |
+| payment | `walletService.debit(...)` / `.credit(...)` | Trừ/cộng ví |
 
 ---
 
@@ -719,7 +720,7 @@ Idem: KHÔNG (chấp nhận lỗi nhỏ, ưu tiên throughput).
 
 ### 6.1 Voucher
 
-**Owner:** `promotion-service` (cross-domain)
+**Owner:** `module.promotion` (Voucher entity, cross-domain)
 
 | Method | Path | Mô tả | Auth |
 |---|---|---|---|
@@ -756,7 +757,7 @@ Response:
 
 ### 6.2 Loyalty
 
-**Owner:** `loyalty-service`
+**Owner:** `module.promotion` (LoyaltyPoint, LoyaltyReward, LoyaltyRedemption entities)
 
 | Method | Path | Mô tả | Auth |
 |---|---|---|---|
@@ -768,7 +769,7 @@ Response:
 
 ### 6.3 Referral
 
-**Owner:** `referral-service`
+> Module promotion xử lý referral logic nội bộ.
 
 | Method | Path | Mô tả | Auth |
 |---|---|---|---|
@@ -778,7 +779,7 @@ Response:
 
 ### 6.4 Notification
 
-**Owner:** `notification-service`
+**Owner:** `module.notification` (Notification, NotificationPreference, NotificationDndSchedule)
 
 | Method | Path | Mô tả | Auth |
 |---|---|---|---|
@@ -789,11 +790,11 @@ Response:
 | DELETE | /v1/notifications/devices/{id} | Hủy đăng ký | USER |
 | GET | /v1/notifications/preferences | Get pref | USER |
 | PUT | /v1/notifications/preferences | Update pref (channel on/off) | USER |
-| POST | (internal gRPC) `notification.Send` | Internal call | mTLS |
+| (internal) | `notificationService.send(...)` | Internal method call | N/A |
 
 ### 6.5 Support
 
-**Owner:** `support-service`
+**Owner:** `module.chat` (Conversation, Message entities)
 
 | Method | Path | Mô tả | Auth |
 |---|---|---|---|
@@ -810,7 +811,7 @@ Response:
 
 | Method | Path | Mô tả |
 |---|---|---|
-| POST | (internal Kafka publish) `super.activity.v1` | Mọi domain publish event |
+| (internal) | Spring `ApplicationEvent` publish | Mọi module publish event |
 | GET | /v1/me/personalization/feed | Feed cá nhân hóa |
 | GET | /v1/me/personalization/notifications | Gợi ý push thời điểm |
 
@@ -828,98 +829,63 @@ Response:
 
 ---
 
-## 7. Kafka Topics (event API)
+## 7. Spring ApplicationEvent (thay thế Kafka)
 
-> Đây là *contract event* giữa các service. Mọi schema phải versioned (vd suffix `.v1`). Schema lưu trong Schema Registry (Confluent / Apicurio).
+> ⚠️ **Modular Monolith:** Hệ thống KHÔNG dùng Kafka. Giao tiếp cross-module qua **Spring ApplicationEvent** (in-process, synchronous by default, async via `@Async`).
 
-### 7.1 FinTech topics
+### 7.1 Event conventions
 
-| Topic | Producer | Consumer chính | Schema chính |
+- Mọi event implement interface chung hoặc extend `ApplicationEvent`
+- Event class nằm trong `module.xxx.event` package
+- Publisher dùng `ApplicationEventPublisher.publishEvent(...)`
+- Listener dùng `@EventListener` hoặc `@TransactionalEventListener`
+- Event naming: `{Module}{Action}Event` (e.g. `OrderPlacedEvent`, `PaymentCompletedEvent`)
+
+### 7.2 Event catalog
+
+| Event | Publisher (module) | Listener (module) | Trigger |
 |---|---|---|---|
-| `fintech.wallet.created.v1` | wallet-service | iam, notification, cdp | `{user_id, account_id, occurred_at}` |
-| `fintech.wallet.debited.v1` | wallet-service | notification, cdp | `{user_id, tx_id, amount, balance_after}` |
-| `fintech.wallet.credited.v1` | wallet-service | notification, cdp | tương tự |
-| `fintech.topup.succeeded.v1` | payment-service | wallet, loyalty, cdp | `{user_id, tx_id, amount, source}` |
-| `fintech.topup.failed.v1` | payment-service | notification | |
-| `fintech.payment.authorized.v1` | payment-service | order-mp, trip | `{intent_id, ref_type, ref_id, amount}` |
-| `fintech.payment.captured.v1` | payment-service | order-mp, trip, settlement | |
-| `fintech.payment.failed.v1` | payment-service | order-mp, trip | |
-| `fintech.refund.executed.v1` | payment-service | order-mp, trip, loyalty | |
-| `fintech.kyc.level_changed.v1` | kyc-service | wallet, limit, notification | `{user_id, old_level, new_level}` |
-| `fintech.fraud.flagged.v1` | risk-service | compliance-console | |
-| `fintech.settlement.completed.v1` | settlement-service | seller, restaurant, notification | |
+| OrderPlacedEvent | order | notification, promotion | Đơn hàng mới |
+| OrderConfirmedEvent | order | notification | Seller xác nhận |
+| OrderShippedEvent | order | notification | Giao shipper |
+| OrderDeliveredEvent | order | notification, review | Đã giao |
+| OrderCancelledEvent | order | wallet (refund), promotion | Hủy đơn |
+| PaymentCompletedEvent | payment | order/ride/food, wallet, notification | Thanh toán xong |
+| WebhookReceivedEvent | payment | payment (self-process) | Gateway callback |
+| RefundExecutedEvent | payment | wallet, notification | Hoàn tiền |
+| WalletDebitedEvent | wallet | notification | Trừ ví |
+| WalletCreditedEvent | wallet | notification | Cộng ví |
+| FoodOrderCreatedEvent | food | driver (dispatch), notification | Đặt đồ ăn |
+| RideRequestedEvent | ride | driver (dispatch), notification | Gọi xe |
+| DriverAssignedEvent | driver | food/ride, notification | Driver nhận job |
+| TripCompletedEvent | ride/food | payment, driver (earnings), notification | Hoàn tất chuyến |
+| ReviewCreatedEvent | review | catalog (update rating), notification | Đánh giá mới |
+| FraudFlaggedEvent | ai | admin (moderation), notification | Phát hiện gian lận |
 
-### 7.2 Marketplace topics
+### 7.3 Schema mẫu (Java)
 
-| Topic | Producer | Consumer chính |
-|---|---|---|
-| `marketplace.order.placed.v1` | order-mp | notification, loyalty, analytics |
-| `marketplace.order.confirmed.v1` | order-mp | notification, inventory |
-| `marketplace.order.shipped.v1` | order-mp | notification, delivery |
-| `marketplace.order.delivered.v1` | order-mp | notification, loyalty, settlement |
-| `marketplace.order.cancelled.v1` | order-mp | wallet (refund), inventory, loyalty |
-| `marketplace.order.refunded.v1` | order-mp | wallet, loyalty, analytics |
-| `marketplace.inventory.reserved.v1` | inventory | order-mp |
-| `marketplace.inventory.released.v1` | inventory | — |
-| `marketplace.product.published.v1` | catalog | search, recommendation |
-| `marketplace.seller.approved.v1` | seller | notification, settlement |
-| `marketplace.return.requested.v1` | order-mp | notification, seller |
-| `marketplace.return.refunded.v1` | order-mp | wallet, loyalty |
+```java
+// module.order.event
+@Getter @AllArgsConstructor
+public class OrderPlacedEvent {
+    private final Long orderId;
+    private final Long userId;
+    private final Long shopId;
+    private final BigDecimal totalAmount;
+    private final LocalDateTime occurredAt;
+}
 
-### 7.3 Delivery topics
-
-| Topic | Producer | Consumer |
-|---|---|---|
-| `delivery.food.created.v1` | trip-service | dispatch, notification, restaurant |
-| `delivery.ride.requested.v1` | trip-service | dispatch, notification |
-| `delivery.parcel.requested.v1` | trip-service | dispatch, notification |
-| `delivery.driver.online.v1` | driver-service | dispatch |
-| `delivery.driver.offline.v1` | driver-service | dispatch |
-| `delivery.driver.location.v1` | location-stream-service | dispatch, tracking |
-| `delivery.driver.assigned.v1` | dispatch | trip-service, notification, tracking |
-| `delivery.trip.started.v1` | trip-service | tracking, notification |
-| `delivery.trip.completed.v1` | trip-service | payment, loyalty, analytics, settlement |
-| `delivery.trip.cancelled.v1` | trip-service | dispatch, wallet (refund), loyalty |
-| `delivery.surge.changed.v1` | pricing-fare-service | trip, customer mobile (push update quote) |
-| `delivery.tip.added.v1` | trip-service | wallet, driver, notification |
-
-### 7.4 Cross-domain topics
-
-| Topic | Producer | Consumer |
-|---|---|---|
-| `super.activity.v1` ⭐ | **mọi domain** | loyalty, voucher, recommendation, risk, cdp, analytics |
-| `loyalty.earned.v1` | loyalty | notification |
-| `loyalty.redeemed.v1` | loyalty | notification |
-| `loyalty.tier.changed.v1` | loyalty | notification, promotion |
-| `voucher.issued.v1` | promotion | notification |
-| `voucher.redeemed.v1` | promotion | analytics |
-| `voucher.reverted.v1` | promotion | analytics |
-| `notification.sent.v1` | notification | analytics |
-| `referral.qualified.v1` | referral | wallet (reward), notification |
-| `support.ticket.created.v1` | support | notification, agent-routing |
-
-### 7.5 Schema cho `super.activity.v1` (chuẩn)
-
-```json
-{
-  "event_id": "uuid",
-  "event_type": "ORDER_COMPLETED",
-  "occurred_at": "2026-05-11T10:00:00+07:00",
-  "user_id": "uuid",
-  "domain": "MARKETPLACE",
-  "amount": { "value": 250000, "currency": "VND" },
-  "context": {
-    "order_id": "...",
-    "seller_id": "...",
-    "items_count": 3,
-    "device": "ios",
-    "location": { "lat": 10.78, "lng": 106.69 }
-  },
-  "trace_id": "..."
+// module.notification — listener
+@Component
+public class OrderNotificationListener {
+    @EventListener
+    public void onOrderPlaced(OrderPlacedEvent event) {
+        // send push notification to user + shop owner
+    }
 }
 ```
 
-> Mọi consumer phải tolerate **forward-compat** (thêm field mới không break) và **null-safe**.
+> Khi scale lên microservices, các event này sẽ chuyển sang Kafka/RabbitMQ. Schema giữ nguyên.
 
 ---
 
@@ -970,23 +936,23 @@ Response:
 
 ## 10. Cross-reference API ↔ Entity ↔ BR/UC
 
-| API endpoint | Entity chính | BR | UC |
+| API endpoint | Entity chính (actual JPA) | BR | UC |
 |---|---|---|---|
-| POST /v1/auth/register | users, sessions | BR-COR-01 | UC-X-01 |
-| POST /v1/auth/login | users, sessions, devices | BR-COR-02 | UC-X-02 |
-| POST /v1/kyc/submit | kyc_records | BR-COR-05 | UC-FT-02 |
-| GET /v1/wallet/balance | accounts, balance_snapshots | BR-FT-01 | — |
-| POST /v1/wallet/transfers | transactions, journal_entries | BR-FT-04 | UC-FT-05 ⭐ |
-| POST /v1/wallet/pay/qr/confirm | transactions, journal_entries | BR-FT-05 | UC-FT-06 |
-| POST /v1/wallet/topup/intents | payment_intents, topups | BR-FT-02, 03 | UC-FT-04 |
-| POST /v1/orders | orders, inventory_reservations | BR-MP-04, 05, 06 | UC-MP-05 ⭐ |
-| POST /v1/orders/{id}/return-requests | return_requests | BR-MP-07 | UC-MP-08 |
-| POST /v1/delivery/food/orders | food_orders | BR-DL-01 | UC-DL-01 |
-| POST /v1/delivery/ride/requests | ride_trips, dispatch_offers | BR-DL-02, 05 | UC-DL-02, UC-DL-22 ⭐ |
-| WS /v1/ws/delivery/tracking | driver_locations, ride_trips | BR-DL-06 | UC-DL-05 |
-| POST /v1/vouchers/validate | vouchers | BR-COR-08 | UC-X-04 |
-| GET /v1/loyalty/balance | loyalty_accounts | BR-COR-07 | UC-X-03 |
-| POST /v1/support/tickets | support_tickets | BR-COR-10 | UC-X-10 |
+| POST /v1/auth/register | `identity.User`, `session.UserSession` | BR-COR-01 | UC-X-01 |
+| POST /v1/auth/login | `identity.User`, `session.UserSession`, `session.LoginAttempt` | BR-COR-02 | UC-X-02 |
+| POST /v1/kyc/submit | `user.KycDocument` | BR-COR-05 | UC-FT-02 |
+| GET /v1/wallet/balance | `wallet.Wallet` | BR-FT-01 | — |
+| POST /v1/wallet/transfers | `wallet.WalletTransaction` | BR-FT-04 | UC-FT-05 ⭐ |
+| POST /v1/wallet/pay/qr/confirm | `wallet.WalletTransaction`, `wallet.WalletQrToken` | BR-FT-05 | UC-FT-06 |
+| POST /v1/wallet/topup/intents | `payment.Payment`, `wallet.WalletTransaction` | BR-FT-02, 03 | UC-FT-04 |
+| POST /v1/orders | `order.Order`, `order.OrderItem`, `catalog.Sku` (@Version) | BR-MP-04, 05, 06 | UC-MP-05 ⭐ |
+| POST /v1/orders/{id}/return-requests | `returns.OrderReturn`, `returns.OrderReturnItem` | BR-MP-07 | UC-MP-08 |
+| POST /v1/delivery/food/orders | `food.FoodOrder`, `food.FoodOrderItem` | BR-DL-01 | UC-DL-01 |
+| POST /v1/delivery/ride/requests | `ride.Ride`, `driver.DriverJob` | BR-DL-02, 05 | UC-DL-02, UC-DL-22 ⭐ |
+| WS /v1/ws/delivery/tracking | `ride.RideLocation`, `ride.Ride` | BR-DL-06 | UC-DL-05 |
+| POST /v1/vouchers/validate | `promotion.Voucher`, `promotion.UserVoucher` | BR-COR-08 | UC-X-04 |
+| GET /v1/loyalty/balance | `promotion.LoyaltyPoint` | BR-COR-07 | UC-X-03 |
+| POST /v1/support/tickets | `chat.Conversation`, `chat.Message` | BR-COR-10 | UC-X-10 |
 
 ---
 

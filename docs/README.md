@@ -1,63 +1,80 @@
 # Super App — Documentation Hub
 
 > Đây là **nguồn duy nhất của sự thật** cho định hướng sản phẩm, kiến trúc, và roadmap của dự án Super App.
+> Kiến trúc: **Modular Monolith** · 20 Bounded Contexts · 106 JPA Entities · Spring Boot (Gradle)
 
-## Cấu trúc
+---
+
+## 📋 Tổng Quan & Yêu Cầu
 
 | File | Nội dung |
 |---|---|
 | [00-overview.md](./00-overview.md) | Vision, mission, value proposition, market positioning |
 | [01-business-requirements.md](./01-business-requirements.md) | BRD chi tiết, stakeholder, NFR, KPI |
-| [02-use-cases/](./02-use-cases/) | Use case theo từng domain |
-| ├─ [marketplace.md](./02-use-cases/marketplace.md) | Browse → Checkout → Return |
-| ├─ [delivery.md](./02-use-cases/delivery.md) | Food, Ride, Parcel, Dispatch logic |
-| ├─ [fintech.md](./02-use-cases/fintech.md) | Wallet, Ledger, Payment, KYC |
-| └─ [cross-domain.md](./02-use-cases/cross-domain.md) | Loyalty, Voucher, Referral, Tier — **chất keo** của super app |
+| [system-analysis.md](./system-analysis.md) | **Phân tích toàn bộ hệ thống** — 5 domain groups, 106 entities, 275 API, flows |
+| [git-pre-push-checklist.md](./git-pre-push-checklist.md) | Quy tắc trước khi push code |
 
-## Đã có (bổ sung mới)
+## 📐 Use Cases
 
-| File | Mục đích |
+| File | Nội dung |
 |---|---|
-| [learning/](./learning/) | **Track tự học cho junior** — nghiệp vụ + công nghệ |
-| ├─ [README.md](./learning/README.md) | Mục lục + glossary 60+ thuật ngữ |
-| ├─ [01-tong-quan-he-thong.md](./learning/01-tong-quan-he-thong.md) | Bird's eye view |
-| ├─ [02-nghiep-vu-fintech.md](./learning/02-nghiep-vu-fintech.md) | Wallet/Ledger/KYC/PSP |
-| ├─ [03-nghiep-vu-marketplace.md](./learning/03-nghiep-vu-marketplace.md) | Shopee-like |
-| ├─ [04-nghiep-vu-delivery.md](./learning/04-nghiep-vu-delivery.md) | Grab-like |
-| ├─ [05-nghiep-vu-cross-cutting.md](./learning/05-nghiep-vu-cross-cutting.md) | Auth/Loyalty/Voucher |
-| └─ [06-cong-nghe-de-xuat.md](./learning/06-cong-nghe-de-xuat.md) | Tech stack (no code) |
-| [04-domain-design/entities.md](./04-domain-design/entities.md) | **Entity catalog** — schema bảng + ERD Mermaid (4 domain) |
-| [06-api-design/api-catalog.md](./06-api-design/api-catalog.md) | **API catalog** — REST/gRPC/WebSocket/Kafka topics |
-| [skeleton/](./skeleton/) | **Bộ khung dự án** — cấu trúc repo + folder + build + deploy (no code) |
-| ├─ [README.md](./skeleton/README.md) | Mục lục skeleton + cây thư mục tổng |
-| ├─ [01-repo-strategy.md](./skeleton/01-repo-strategy.md) | 4 repo hybrid (backend/mobile/web/infra) |
-| ├─ [02-backend-skeleton.md](./skeleton/02-backend-skeleton.md) | ~30 service Java/Spring + bảng chi tiết |
-| ├─ [03-mobile-skeleton.md](./skeleton/03-mobile-skeleton.md) | React Native 3 app (Customer/Driver/Merchant) |
-| ├─ [04-web-skeleton.md](./skeleton/04-web-skeleton.md) | Next.js 3 app (Admin/Merchant/Landing) |
-| ├─ [05-infrastructure.md](./skeleton/05-infrastructure.md) | Docker Compose + K8s/Helm + Terraform + Istio |
-| ├─ [06-cicd.md](./skeleton/06-cicd.md) | GitHub Actions + ArgoCD pipeline |
-| ├─ [07-shared-libs.md](./skeleton/07-shared-libs.md) | Backend lib + Frontend packages + proto |
-| ├─ [08-database-migrations.md](./skeleton/08-database-migrations.md) | Flyway + partition + Mongo/Cassandra |
-| └─ [09-conventions.md](./skeleton/09-conventions.md) | Naming, branching, commit, code style |
+| [02-use-cases/marketplace.md](./02-use-cases/marketplace.md) | Browse → Checkout → Return |
+| [02-use-cases/delivery.md](./02-use-cases/delivery.md) | Food, Ride, Parcel, Dispatch logic |
+| [02-use-cases/fintech.md](./02-use-cases/fintech.md) | Wallet, Ledger, Payment, KYC |
+| [02-use-cases/cross-domain.md](./02-use-cases/cross-domain.md) | Loyalty, Voucher, Referral, Tier |
 
-## Sắp tới (TODO)
+## 📊 Kiến Trúc & ERD (HTML — mở bằng trình duyệt)
 
-| File | Mục đích |
+| File | Nội dung |
 |---|---|
-| `03-architecture/c4-context.md` | C4 Level 1 — system context |
-| `03-architecture/c4-container.md` | C4 Level 2 — container view |
-| `03-architecture/service-map.md` | Danh sách microservice + dependency |
-| `03-architecture/adr/0001-microservices.md` | ADR đầu tiên |
-| `04-domain-design/{marketplace,delivery,fintech}.md` | DDD bounded context chi tiết (deep dive) |
-| `05-data-design/*.md` | ERD + event schema chi tiết |
-| `06-api-design/*.yaml` | OpenAPI spec đầy đủ + gRPC proto |
-| `07-non-functional.md` | SLA, capacity model, security baseline |
-| `08-roadmap.md` | Sprint breakdown 12 tháng |
-| `09-compliance.md` | Pháp lý VN chi tiết |
-| `10-tech-stack.md` | Final tech choices + ADR |
+| [erd_module_overview.html](./erd_module_overview.html) | Tổng quan kiến trúc 20 module + cross-module refs |
+| [erd_details.html](./erd_details.html) | ERD chi tiết từng module (Mermaid diagrams) |
+| [erd_fields_explained.html](./erd_fields_explained.html) | Giải thích từng field trong mọi entity |
+| [activity_diagrams.html](./activity_diagrams.html) | Sơ đồ hoạt động các luồng nghiệp vụ |
+| [sequence_diagrams.html](./sequence_diagrams.html) | Sơ đồ tuần tự giao tiếp giữa modules |
+| [business_overview.html](./business_overview.html) | Tổng quan nghiệp vụ kinh doanh |
+
+## 🗂️ Domain & API Design
+
+| File | Nội dung |
+|---|---|
+| [04-domain-design/entities.md](./04-domain-design/entities.md) | Entity catalog — schema bảng + ERD Mermaid |
+| [06-api-design/api-catalog.md](./06-api-design/api-catalog.md) | API catalog — 275 endpoints (REST/WebSocket) |
+
+## 📚 Learning Track (cho junior)
+
+| File | Nội dung |
+|---|---|
+| [learning/README.md](./learning/README.md) | Mục lục + glossary 60+ thuật ngữ |
+| [learning/01-tong-quan-he-thong.md](./learning/01-tong-quan-he-thong.md) | Bird's eye view hệ thống |
+| [learning/02-nghiep-vu-fintech.md](./learning/02-nghiep-vu-fintech.md) | Wallet/Ledger/KYC/PSP |
+| [learning/03-nghiep-vu-marketplace.md](./learning/03-nghiep-vu-marketplace.md) | Shopee-like commerce |
+| [learning/04-nghiep-vu-delivery.md](./learning/04-nghiep-vu-delivery.md) | Grab-like delivery |
+| [learning/05-nghiep-vu-cross-cutting.md](./learning/05-nghiep-vu-cross-cutting.md) | Auth/Loyalty/Voucher |
+| [learning/06-cong-nghe-de-xuat.md](./learning/06-cong-nghe-de-xuat.md) | Tech stack đề xuất |
+
+## 🏗️ Skeleton (cấu trúc dự án)
+
+| File | Nội dung |
+|---|---|
+| [skeleton/README.md](./skeleton/README.md) | Mục lục + cây thư mục tổng |
+| [skeleton/01-repo-strategy.md](./skeleton/01-repo-strategy.md) | Repo strategy |
+| [skeleton/02-backend-skeleton.md](./skeleton/02-backend-skeleton.md) | Backend Spring Boot modules |
+| [skeleton/03-mobile-skeleton.md](./skeleton/03-mobile-skeleton.md) | React Native apps |
+| [skeleton/04-web-skeleton.md](./skeleton/04-web-skeleton.md) | Next.js web apps |
+| [skeleton/05-infrastructure.md](./skeleton/05-infrastructure.md) | Docker Compose + K8s |
+| [skeleton/06-cicd.md](./skeleton/06-cicd.md) | CI/CD pipeline |
+| [skeleton/07-shared-libs.md](./skeleton/07-shared-libs.md) | Shared libraries |
+| [skeleton/08-database-migrations.md](./skeleton/08-database-migrations.md) | Flyway migrations |
+| [skeleton/09-conventions.md](./skeleton/09-conventions.md) | Naming/branching/commit conventions |
+
+---
 
 ## Cách dùng tài liệu
 
 - Mọi feature mới phải có **ID trace** về 1 hoặc nhiều mục `BR-*` trong `01-business-requirements.md`.
-- Mọi quyết định kiến trúc lớn phải có 1 ADR trong `03-architecture/adr/`.
+- Tham khảo `system-analysis.md` để hiểu tổng thể hệ thống trước khi code.
+- Mở các file `.html` bằng trình duyệt để xem ERD, flow diagrams.
 - Mọi schema event phải tuân schema chuẩn ở `02-use-cases/cross-domain.md` §8.
+
+*Cập nhật: 2026-06-04 · 106 entities · 20 modules*

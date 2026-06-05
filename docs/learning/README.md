@@ -1,6 +1,11 @@
 # Learning Track — Hướng dẫn nghiệp vụ + công nghệ SuperApp
 
 > Track tự học dành cho **junior (<2 năm kinh nghiệm)** muốn hiểu nghiệp vụ và công nghệ của một Super App (Shopee + Grab + Ví) trước khi viết dòng code đầu tiên.
+>
+> ⚠️ **Lưu ý kiến trúc (2026-06-04):** Nội dung learning mô tả kiến trúc **microservices lý tưởng** (30 service, Kafka, gRPC).
+> Codebase hiện tại implement **Modular Monolith** (1 Spring Boot app, 20 modules, 106 JPA entities, Spring ApplicationEvent).
+> Khi đọc "Kafka" → hiểu là **Spring Event**. Khi đọc "service X" → hiểu là **module X** trong cùng JVM.
+> Xem schema thực tế tại: `erd_details.html`, `erd_fields_explained.html`, source code `module/*/entity/`.
 
 ---
 

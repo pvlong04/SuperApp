@@ -1,6 +1,11 @@
 # Skeleton Track — Bộ khung dự án SuperApp
 
 > Tài liệu chỉ dẫn **bao nhiêu repo, cây thư mục mỗi repo, file gì nằm đâu, build/deploy chạy ra sao**. Đọc xong, dev mới có thể onboard 1 ngày và bắt tay code.
+>
+> ⚠️ **Lưu ý kiến trúc (2026-06-04):** Skeleton mô tả kiến trúc **microservices lý tưởng** (30 service, 4 repo, Kafka, gRPC, K8s).
+> Codebase hiện tại là **Modular Monolith** (1 Spring Boot app, 20 modules, 106 JPA entities, MySQL, Redis, Qdrant, MinIO).
+> Khi đọc "30 service" → thực tế là **20 modules** trong cùng 1 project. Khi đọc "Kafka" → **Spring ApplicationEvent**.
+> Backend structure thực tế: `src/main/java/org/example/supperapp/module/{identity,session,user,...}/entity/`.
 
 ---
 

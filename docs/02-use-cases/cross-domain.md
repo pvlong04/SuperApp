@@ -158,21 +158,24 @@
 }
 ```
 
-Topic: `super.activity.v1` — append-only, retention 90 ngày trên Kafka, archive sang Data Lake.
+Topic: `super.activity.v1` — Spring ApplicationEvent, archive sang Data Lake khi scale.
 
 ---
 
-## 9. Service liên quan
+## 9. Modules liên quan (Modular Monolith)
 
-| Service | Vai trò |
-|---|---|
-| `loyalty-service` | Point, tier |
-| `promotion-service` | Voucher engine chung |
-| `referral-service` | Code, attribution, anti-abuse |
-| `notification-service` | Multi-channel |
-| `cdp-service` | Customer Data Platform (events, profile) |
-| `recommendation-service` | Cross-domain models |
-| `support-service` | Ticket, chat orchestration |
+> Tất cả là **modules trong cùng 1 Spring Boot app**.
+
+| Module | Package | Vai trò |
+|---|---|---|
+| `identity` | `module.identity` | User account, RBAC, OAuth, 2FA (7 entities) |
+| `session` | `module.session` | Login, refresh token, OTP, login attempts (4 entities) |
+| `wallet` | `module.wallet` | Digital wallet, P2P transfer (4 entities) |
+| `promotion` | `module.promotion` | Voucher engine, loyalty points, flash sale (9 entities) |
+| `notification` | `module.notification` | Push/Email/SMS multi-channel (3 entities) |
+| `chat` | `module.chat` | In-app chat, support (5 entities) |
+| `ai` | `module.ai` | Chatbot, recommendations, fraud (6 entities) |
+| `search` | `module.search` | FTS + Qdrant vector DB (2 entities) |
 
 ---
 

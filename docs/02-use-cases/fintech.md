@@ -9,8 +9,8 @@
 1. **Double-entry accounting.** Mỗi giao dịch = ≥ 2 journal entries. Tổng debit = tổng credit.
 2. **Ledger là append-only.** Không UPDATE, không DELETE. Sửa = thêm reversing entry.
 3. **Wallet balance KHÔNG lưu là field cộng/trừ.** Balance = derived view từ ledger (snapshot có thể, nhưng nguồn sự thật là ledger).
-4. **Idempotency key bắt buộc** cho mọi API có side-effect.
-5. **Mọi limit theo cấp KYC.** Không có "user thường" không bị giới hạn.
+4. **Idempotency key bắt buộc** cho mọi API có side-effect (`Idempotency-Key` header).
+5. **Mọi limit theo cấp KYC** (`wallet_limits` entity).
 6. **Audit trail immutable.** Lưu tối thiểu 10 năm.
 7. **Không bao giờ log raw card PAN, CVV, OTP, password.** Vi phạm = P0 incident.
 
@@ -228,47 +228,63 @@
 
 ---
 
-## 6. Ledger Schema (mô hình)
+## 6. Transaction Schema (theo entity hiện tại)
+
+> Hệ thống hiện tại dùng `wallet_transactions` (append-only) với `balance_after` cho mỗi entry.
+> Không dùng full double-entry journal như mô hình lý tưởng — sẽ nâng cấp khi cần.
 
 ```
-journal_entry
-├── id              UUID PK
-├── tx_id           UUID  (logical transaction, group nhiều entry)
-├── account_id      UUID  (FK to account)
-├── direction       ENUM('DR','CR')
-├── amount          DECIMAL(20,4)
-├── currency        CHAR(3)
-├── ref_type        VARCHAR  (ORDER, P2P, TOPUP, PAYOUT, REFUND, FEE...)
-├── ref_id          VARCHAR  (external reference)
-├── posted_at       TIMESTAMP
+wallet_transactions (JPA entity: WalletTransaction)
+├── id              BIGINT PK
+├── wallet_id       BIGINT FK (wallets)
+├── type            ENUM (TOPUP, PAYMENT, TRANSFER_OUT, TRANSFER_IN, WITHDRAW)
+├── amount          DECIMAL
+├── balance_after   DECIMAL
+├── ref_type        VARCHAR (ORDER, RIDE, FOOD, P2P, TOPUP...)
+├── ref_id          BIGINT
+├── description     VARCHAR
 ├── created_at      TIMESTAMP
-└── meta            JSONB
+└── updated_at      TIMESTAMP
 
-account
-├── id              UUID PK
-├── owner_id        UUID (user hoặc merchant)
-├── type            ENUM ('CUSTOMER_WALLET','MERCHANT_COLLECTION','PSP_CLEARING','PLATFORM_REVENUE','BANK_CLEARING','SUSPENSE','LIABILITY','REVENUE')
-├── currency        CHAR(3)
-└── status          ENUM ('ACTIVE','FROZEN','CLOSED')
+wallets (JPA entity: Wallet)
+├── id              BIGINT PK
+├── user_id         BIGINT FK (identity.users)
+├── balance         DECIMAL
+├── currency        VARCHAR
+└── version         INT (@Version optimistic lock)
+
+wallet_limits (JPA entity: WalletLimit)
+├── id              BIGINT PK
+├── kyc_tier        VARCHAR
+├── daily_limit     DECIMAL
+└── monthly_limit   DECIMAL
+
+wallet_qr_tokens (JPA entity: WalletQrToken)
+├── id              BIGINT PK
+├── wallet_id       BIGINT FK
+├── token           VARCHAR UK
+├── amount          DECIMAL
+└── expires_at      TIMESTAMP
 ```
 
-> Đầy đủ schema sẽ ở `05-data-design/fintech.md`.
+> Chi tiết entity schema xem tại `04-domain-design/entities.md`.
 
 ---
 
-## 7. Events
+## 7. Events (Spring ApplicationEvent)
 
-| Event | Topic | Consumer |
+> Hệ thống là **Modular Monolith** (1 Spring Boot app). KHÔNG dùng Kafka.
+
+| Event | Publisher (module) | Listener (module) |
 |---|---|---|
-| WalletCreated | `fintech.wallet.created` | User profile |
-| WalletDebited | `fintech.wallet.debited` | Notification, Analytics |
-| WalletCredited | `fintech.wallet.credited` | Notification, Analytics |
-| TopupSucceeded | `fintech.topup.succeeded` | Loyalty, Analytics |
-| PaymentAuthorized | `fintech.payment.authorized` | Order-MP, Trip |
-| PaymentCaptured | `fintech.payment.captured` | Settlement |
-| RefundExecuted | `fintech.refund.executed` | Order-MP |
-| KYCLevelChanged | `fintech.kyc.level_changed` | Limit service |
-| FraudFlagged | `fintech.fraud.flagged` | Risk Console |
+| WalletCreditedEvent | wallet | notification |
+| WalletDebitedEvent | wallet | notification |
+| TopupSucceededEvent | wallet | notification |
+| PaymentCompletedEvent | payment | order/ride/food, notification |
+| WebhookReceivedEvent | payment | payment (callback processing) |
+| RefundExecutedEvent | payment | wallet, notification |
+| KycApprovedEvent | user | wallet (update limits), notification |
+| FraudFlaggedEvent | ai | admin (moderation), notification |
 
 ---
 
@@ -286,20 +302,20 @@ ML scoring (Phase 4+): graph-based + supervised + anomaly.
 
 ---
 
-## 9. Service liên quan
+## 9. Modules liên quan (Modular Monolith)
 
-| Service | Trách nhiệm |
-|---|---|
-| `wallet-service` | Account, balance view, PIN, limit |
-| `ledger-service` | Journal entry, posting, double-entry invariant |
-| `payment-service` | Orchestrator cho payment intent, capture, refund |
-| `psp-adapter-*` | Mỗi PSP một adapter (VNPay, Napas, …) |
-| `kyc-service` | Tiered KYC, doc verification |
-| `card-service` | Tokenization, 3DS |
-| `bank-link-service` | Open Banking adapter |
-| `settlement-service` | Merchant payout |
-| `reconciliation-service` | T+1 batch |
-| `risk-service` | Rule engine + ML scoring |
-| `compliance-console` | Internal app cho compliance officer |
-| `bnpl-service` | (Phase 4) BNPL flow |
-| `savings-service` | (Phase 4) Earn product |
+> Tất cả là **modules trong cùng 1 Spring Boot app**.
+
+| Module | Package | Trách nhiệm |
+|---|---|---|
+| `wallet` | `module.wallet` | Wallet, balance, transactions, QR, limits (4 entities) |
+| `payment` | `module.payment` | Payment gateway, webhook, refund, bank accounts (7 entities) |
+| `promotion` | `module.promotion` | Voucher, flash sale, loyalty points (9 entities) |
+| `merchant` | `module.merchant` | Merchant payout settlement (4 entities) |
+| `user` | `module.user` | KYC documents, profile (5 entities) |
+| `ai` | `module.ai` | Fraud detection (FraudAlert, FraudFeatureLog) |
+| `admin` | `module.admin` | Audit logs, moderation, settings (4 entities) |
+
+Fraud detection hiện tại qua module `ai` (entity: `FraudAlert`, `FraudFeatureLog`).
+Chi tiết entity schema xem tại `04-domain-design/entities.md`.
+
