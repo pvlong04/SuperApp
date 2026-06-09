@@ -5,6 +5,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.AccessLevel;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "refresh_tokens", indexes = {
@@ -20,11 +21,11 @@ import java.time.LocalDateTime;
 public class RefreshToken {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
 
     @Column(name = "user_id", nullable = false)
-    Long userId;
+    UUID userId;
 
     @Column(name = "token_hash", nullable = false, unique = true)
     String tokenHash;
@@ -52,6 +53,7 @@ public class RefreshToken {
         }
     }
 }
+
 
 
 

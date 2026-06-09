@@ -5,6 +5,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.AccessLevel;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "privacy_settings")
@@ -17,11 +18,11 @@ import java.time.LocalDateTime;
 public class PrivacySetting {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
 
     @Column(name = "user_id", nullable = false, unique = true)
-    Long userId;
+    UUID userId;
 
     @Column(name = "show_profile", nullable = false)
     @Builder.Default
@@ -44,6 +45,7 @@ public class PrivacySetting {
         updatedAt = LocalDateTime.now();
     }
 }
+
 
 
 

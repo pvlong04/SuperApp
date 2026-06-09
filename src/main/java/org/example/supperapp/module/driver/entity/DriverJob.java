@@ -10,6 +10,7 @@ import org.example.supperapp.module.driver.enums.DriverJobType;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "driver_jobs", indexes = {
@@ -31,10 +32,10 @@ public class DriverJob extends BaseEntity {
 
     /** Polymorphic reference — NO DB-level FK. Points to rides/food_orders/parcels based on type. */
     @Column(name = "ref_id", nullable = false)
-    Long refId;
+    UUID refId;
 
     @Column(name = "driver_id")
-    Long driverId;
+    UUID driverId;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 15)
@@ -61,6 +62,7 @@ public class DriverJob extends BaseEntity {
     @Column(name = "completed_at")
     LocalDateTime completedAt;
 }
+
 
 
 

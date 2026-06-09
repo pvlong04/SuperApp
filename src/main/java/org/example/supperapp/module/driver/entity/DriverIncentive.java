@@ -8,6 +8,7 @@ import org.example.supperapp.module.driver.enums.IncentiveType;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.UUID;
 
 @Entity
 @Table(name = "driver_incentives")
@@ -20,8 +21,8 @@ import java.time.LocalDate;
 public class DriverIncentive {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
 
     @Column(nullable = false, length = 200)
     String name;
@@ -49,6 +50,7 @@ public class DriverIncentive {
     @Builder.Default
     Boolean isActive = true;
 }
+
 
 
 

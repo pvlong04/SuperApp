@@ -8,6 +8,7 @@ import org.example.supperapp.module.user.enums.DocumentType;
 import org.example.supperapp.module.user.enums.KycStatus;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "kyc_documents", indexes = {
@@ -23,11 +24,11 @@ import java.time.LocalDateTime;
 public class KycDocument {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
 
     @Column(name = "user_id", nullable = false)
-    Long userId;
+    UUID userId;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "document_type", nullable = false, length = 10)
@@ -51,7 +52,7 @@ public class KycDocument {
     String rejectReason;
 
     @Column(name = "reviewed_by")
-    Long reviewedBy;
+    UUID reviewedBy;
 
     @Column(name = "reviewed_at")
     LocalDateTime reviewedAt;
@@ -66,6 +67,8 @@ public class KycDocument {
         }
     }
 }
+
+
 
 
 

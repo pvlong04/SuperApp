@@ -5,6 +5,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.AccessLevel;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "group_food_order_participants", uniqueConstraints = {
@@ -18,12 +19,12 @@ import java.time.LocalDateTime;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class GroupFoodOrderParticipant {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
     @Column(name = "group_order_id", nullable = false)
-    Long groupOrderId;
+    UUID groupOrderId;
     @Column(name = "user_id", nullable = false)
-    Long userId;
+    UUID userId;
     @Column(name = "items_json", columnDefinition = "JSON")
     String itemsJson;
     @Column(name = "joined_at")
@@ -34,6 +35,7 @@ public class GroupFoodOrderParticipant {
         if (joinedAt == null) joinedAt = LocalDateTime.now();
     }
 }
+
 
 
 

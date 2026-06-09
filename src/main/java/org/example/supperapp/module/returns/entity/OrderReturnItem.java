@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.AccessLevel;
+import java.util.UUID;
 @Entity
 @Table(name = "order_return_items", indexes = {
         @Index(name = "idx_return_items_return", columnList = "return_id")
@@ -17,18 +18,19 @@ import lombok.AccessLevel;
 public class OrderReturnItem {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
 
     @Column(name = "return_id", nullable = false)
-    Long returnId;
+    UUID returnId;
 
     @Column(name = "order_item_id", nullable = false)
-    Long orderItemId;
+    UUID orderItemId;
 
     @Column(nullable = false)
     Integer quantity;
 }
+
 
 
 

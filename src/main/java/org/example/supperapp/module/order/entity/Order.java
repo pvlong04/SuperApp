@@ -10,6 +10,7 @@ import org.example.supperapp.common.enums.PaymentMethod;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "orders", indexes = {
@@ -26,10 +27,10 @@ import java.time.LocalDateTime;
 public class Order extends BaseEntity {
 
     @Column(name = "user_id", nullable = false)
-    Long userId;
+    UUID userId;
 
     @Column(name = "shop_id", nullable = false)
-    Long shopId;
+    UUID shopId;
 
     @Column(name = "order_number", nullable = false, unique = true, length = 30)
     String orderNumber;
@@ -72,6 +73,7 @@ public class Order extends BaseEntity {
     @Column(name = "idempotency_key", unique = true, length = 36)
     String idempotencyKey;
 }
+
 
 
 

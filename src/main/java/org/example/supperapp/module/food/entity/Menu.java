@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.AccessLevel;
+import java.util.UUID;
 @Entity
 @Table(name = "menus", indexes = {@Index(name = "idx_menus_restaurant", columnList = "restaurant_id")})
 @Getter
@@ -14,10 +15,10 @@ import lombok.AccessLevel;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class Menu {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
     @Column(name = "restaurant_id", nullable = false)
-    Long restaurantId;
+    UUID restaurantId;
     @Column(nullable = false, length = 100)
     String name;
     @Column(name = "sort_order")
@@ -27,6 +28,7 @@ public class Menu {
     @Builder.Default
     Boolean isActive = true;
 }
+
 
 
 

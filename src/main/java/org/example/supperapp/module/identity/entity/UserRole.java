@@ -6,6 +6,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.AccessLevel;
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "user_roles")
@@ -20,11 +21,11 @@ public class UserRole {
 
     @Id
     @Column(name = "user_id")
-    Long userId;
+    UUID userId;
 
     @Id
     @Column(name = "role_id")
-    Long roleId;
+    UUID roleId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", insertable = false, updatable = false)
@@ -50,10 +51,11 @@ public class UserRole {
     @AllArgsConstructor
     @EqualsAndHashCode
     public static class UserRoleId implements Serializable {
-        Long userId;
-        Long roleId;
+        UUID userId;
+        UUID roleId;
     }
 }
+
 
 
 

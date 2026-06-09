@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.AccessLevel;
+import java.util.UUID;
 @Entity
 @Table(name = "permissions")
 @Getter
@@ -15,8 +16,8 @@ import lombok.AccessLevel;
 public class Permission {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
 
     @Column(nullable = false, unique = true, length = 100)
     String code;
@@ -30,6 +31,7 @@ public class Permission {
     @Column(length = 255)
     String description;
 }
+
 
 
 

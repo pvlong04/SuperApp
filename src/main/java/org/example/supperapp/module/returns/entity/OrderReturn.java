@@ -8,6 +8,7 @@ import org.example.supperapp.common.audit.BaseEntity;
 import org.example.supperapp.module.returns.enums.ReturnStatus;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
 @Entity
 @Table(name = "order_returns", indexes = {
@@ -23,10 +24,10 @@ import java.math.BigDecimal;
 public class OrderReturn extends BaseEntity {
 
     @Column(name = "order_id", nullable = false)
-    Long orderId;
+    UUID orderId;
 
     @Column(name = "user_id", nullable = false)
-    Long userId;
+    UUID userId;
 
     @Column(nullable = false, length = 500)
     String reason;
@@ -39,6 +40,7 @@ public class OrderReturn extends BaseEntity {
     @Column(name = "refund_amount", precision = 15, scale = 2)
     BigDecimal refundAmount;
 }
+
 
 
 

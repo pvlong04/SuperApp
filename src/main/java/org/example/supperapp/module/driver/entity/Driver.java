@@ -8,6 +8,7 @@ import org.example.supperapp.module.driver.enums.DriverStatus;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "drivers")
@@ -20,11 +21,11 @@ import java.time.LocalDateTime;
 public class Driver {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
 
     @Column(name = "user_id", nullable = false, unique = true)
-    Long userId;
+    UUID userId;
 
     @Column(name = "license_number", length = 50)
     String licenseNumber;
@@ -60,6 +61,7 @@ public class Driver {
         }
     }
 }
+
 
 
 

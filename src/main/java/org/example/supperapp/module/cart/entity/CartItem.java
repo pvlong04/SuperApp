@@ -5,6 +5,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.AccessLevel;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "cart_items", uniqueConstraints = {
@@ -19,14 +20,14 @@ import java.time.LocalDateTime;
 public class CartItem {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
 
     @Column(name = "cart_id", nullable = false)
-    Long cartId;
+    UUID cartId;
 
     @Column(name = "sku_id", nullable = false)
-    Long skuId;
+    UUID skuId;
 
     @Column(nullable = false)
     Integer quantity;
@@ -41,6 +42,7 @@ public class CartItem {
         }
     }
 }
+
 
 
 

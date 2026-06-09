@@ -5,6 +5,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.AccessLevel;
 import java.io.Serializable;
+import java.util.UUID;
 
 @Entity
 @Table(name = "role_permissions")
@@ -19,11 +20,11 @@ public class RolePermission {
 
     @Id
     @Column(name = "role_id")
-    Long roleId;
+    UUID roleId;
 
     @Id
     @Column(name = "permission_id")
-    Long permissionId;
+    UUID permissionId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "role_id", insertable = false, updatable = false)
@@ -39,10 +40,11 @@ public class RolePermission {
     @AllArgsConstructor
     @EqualsAndHashCode
     public static class RolePermissionId implements Serializable {
-        Long roleId;
-        Long permissionId;
+        UUID roleId;
+        UUID permissionId;
     }
 }
+
 
 
 

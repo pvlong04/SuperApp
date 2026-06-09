@@ -5,6 +5,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.AccessLevel;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "login_attempts", indexes = {
@@ -19,8 +20,8 @@ import java.time.LocalDateTime;
 public class LoginAttempt {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
 
     @Column(nullable = false)
     String identifier;
@@ -43,6 +44,7 @@ public class LoginAttempt {
         }
     }
 }
+
 
 
 

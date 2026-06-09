@@ -5,6 +5,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.AccessLevel;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "carts")
@@ -17,11 +18,11 @@ import java.time.LocalDateTime;
 public class Cart {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
 
     @Column(name = "user_id", nullable = false, unique = true)
-    Long userId;
+    UUID userId;
 
     @Column(name = "updated_at")
     LocalDateTime updatedAt;
@@ -32,6 +33,7 @@ public class Cart {
         updatedAt = LocalDateTime.now();
     }
 }
+
 
 
 

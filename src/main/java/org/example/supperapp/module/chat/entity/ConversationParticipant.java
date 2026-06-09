@@ -5,6 +5,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.AccessLevel;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "conversation_participants", uniqueConstraints = {
@@ -18,14 +19,14 @@ import java.time.LocalDateTime;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class ConversationParticipant {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
     @Column(name = "conversation_id", nullable = false)
-    Long conversationId;
+    UUID conversationId;
     @Column(name = "user_id", nullable = false)
-    Long userId;
+    UUID userId;
     @Column(name = "last_read_message_id")
-    Long lastReadMessageId;
+    UUID lastReadMessageId;
     @Column(name = "joined_at")
     LocalDateTime joinedAt;
 
@@ -34,6 +35,7 @@ public class ConversationParticipant {
         if (joinedAt == null) joinedAt = LocalDateTime.now();
     }
 }
+
 
 
 

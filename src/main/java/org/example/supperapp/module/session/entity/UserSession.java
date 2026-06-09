@@ -5,6 +5,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.AccessLevel;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "user_sessions", indexes = {
@@ -19,14 +20,14 @@ import java.time.LocalDateTime;
 public class UserSession {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
 
     @Column(name = "user_id", nullable = false)
-    Long userId;
+    UUID userId;
 
     @Column(name = "refresh_token_id")
-    Long refreshTokenId;
+    UUID refreshTokenId;
 
     @Column(name = "device_name", length = 100)
     String deviceName;
@@ -50,6 +51,7 @@ public class UserSession {
         }
     }
 }
+
 
 
 

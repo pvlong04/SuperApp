@@ -5,6 +5,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.AccessLevel;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "admin_settings")
@@ -16,8 +17,8 @@ import java.time.LocalDateTime;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class AdminSetting {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
     @Column(name = "setting_key", nullable = false, unique = true, length = 100)
     String settingKey;
     @Column(name = "setting_value", nullable = false, columnDefinition = "TEXT")
@@ -27,7 +28,7 @@ public class AdminSetting {
     @Column(length = 500)
     String description;
     @Column(name = "updated_by")
-    Long updatedBy;
+    UUID updatedBy;
     @Column(name = "updated_at")
     LocalDateTime updatedAt;
 
@@ -37,6 +38,8 @@ public class AdminSetting {
         updatedAt = LocalDateTime.now();
     }
 }
+
+
 
 
 

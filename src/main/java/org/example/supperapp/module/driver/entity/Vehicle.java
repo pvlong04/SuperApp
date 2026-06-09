@@ -7,6 +7,7 @@ import lombok.AccessLevel;
 import org.example.supperapp.common.enums.VehicleType;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "vehicles", indexes = {
@@ -21,11 +22,11 @@ import java.time.LocalDateTime;
 public class Vehicle {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
 
     @Column(name = "driver_id", nullable = false)
-    Long driverId;
+    UUID driverId;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
@@ -57,6 +58,7 @@ public class Vehicle {
         }
     }
 }
+
 
 
 

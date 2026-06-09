@@ -5,6 +5,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.AccessLevel;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "ride_ratings")
@@ -17,17 +18,17 @@ import java.time.LocalDateTime;
 public class RideRating {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
 
     @Column(name = "ride_id", nullable = false, unique = true)
-    Long rideId;
+    UUID rideId;
 
     @Column(name = "user_id", nullable = false)
-    Long userId;
+    UUID userId;
 
     @Column(name = "driver_id", nullable = false)
-    Long driverId;
+    UUID driverId;
 
     @Column(nullable = false)
     Integer rating;
@@ -45,6 +46,7 @@ public class RideRating {
         }
     }
 }
+
 
 
 

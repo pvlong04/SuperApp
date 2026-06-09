@@ -6,6 +6,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.AccessLevel;
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "chat_blocks")
@@ -19,10 +20,10 @@ import java.time.LocalDateTime;
 public class ChatBlock {
     @Id
     @Column(name = "blocker_id")
-    Long blockerId;
+    UUID blockerId;
     @Id
     @Column(name = "blocked_id")
-    Long blockedId;
+    UUID blockedId;
     @Column(name = "created_at")
     LocalDateTime createdAt;
 
@@ -37,10 +38,11 @@ public class ChatBlock {
     @AllArgsConstructor
     @EqualsAndHashCode
     public static class ChatBlockId implements Serializable {
-        Long blockerId;
-        Long blockedId;
+        UUID blockerId;
+        UUID blockedId;
     }
 }
+
 
 
 

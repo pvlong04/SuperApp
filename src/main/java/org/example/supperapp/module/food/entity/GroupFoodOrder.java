@@ -7,6 +7,7 @@ import lombok.AccessLevel;
 import org.example.supperapp.module.food.enums.GroupOrderStatus;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "group_food_orders")
@@ -18,12 +19,12 @@ import java.time.LocalDateTime;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class GroupFoodOrder {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
     @Column(name = "host_user_id", nullable = false)
-    Long hostUserId;
+    UUID hostUserId;
     @Column(name = "restaurant_id", nullable = false)
-    Long restaurantId;
+    UUID restaurantId;
     @Column(name = "join_code", nullable = false, unique = true, length = 10)
     String joinCode;
 
@@ -33,7 +34,7 @@ public class GroupFoodOrder {
     GroupOrderStatus status = GroupOrderStatus.OPEN;
 
     @Column(name = "food_order_id")
-    Long foodOrderId;
+    UUID foodOrderId;
     @Column(name = "expires_at")
     LocalDateTime expiresAt;
     @Column(name = "created_at")
@@ -44,6 +45,7 @@ public class GroupFoodOrder {
         if (createdAt == null) createdAt = LocalDateTime.now();
     }
 }
+
 
 
 

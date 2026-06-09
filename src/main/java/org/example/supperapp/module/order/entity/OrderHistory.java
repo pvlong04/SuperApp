@@ -5,6 +5,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.AccessLevel;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "order_history", indexes = {@Index(name = "idx_order_history_order", columnList = "order_id")})
@@ -17,11 +18,11 @@ import java.time.LocalDateTime;
 public class OrderHistory {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
 
     @Column(name = "order_id", nullable = false)
-    Long orderId;
+    UUID orderId;
 
     @Column(name = "from_status", length = 20)
     String fromStatus;
@@ -33,7 +34,7 @@ public class OrderHistory {
     String note;
 
     @Column(name = "actor_id")
-    Long actorId;
+    UUID actorId;
 
     @Column(name = "created_at")
     LocalDateTime createdAt;
@@ -45,6 +46,7 @@ public class OrderHistory {
         }
     }
 }
+
 
 
 

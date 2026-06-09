@@ -5,6 +5,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.AccessLevel;
 import java.time.LocalTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "notification_dnd_schedules")
@@ -16,10 +17,10 @@ import java.time.LocalTime;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class NotificationDndSchedule {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
     @Column(name = "user_id", nullable = false, unique = true)
-    Long userId;
+    UUID userId;
     @Column(name = "start_time")
     LocalTime startTime;
     @Column(name = "end_time")
@@ -28,6 +29,7 @@ public class NotificationDndSchedule {
     @Builder.Default
     Boolean enabled = false;
 }
+
 
 
 

@@ -7,6 +7,7 @@ import lombok.AccessLevel;
 import org.example.supperapp.module.merchant.enums.ImportJobStatus;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "bulk_import_jobs", indexes = {
@@ -21,11 +22,11 @@ import java.time.LocalDateTime;
 public class BulkImportJob {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
 
     @Column(name = "merchant_id", nullable = false)
-    Long merchantId;
+    UUID merchantId;
 
     @Column(name = "file_url", nullable = false, length = 500)
     String fileUrl;
@@ -61,6 +62,7 @@ public class BulkImportJob {
         }
     }
 }
+
 
 
 

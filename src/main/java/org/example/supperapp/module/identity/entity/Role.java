@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.AccessLevel;
+import java.util.UUID;
 @Entity
 @Table(name = "roles")
 @Getter
@@ -15,8 +16,8 @@ import lombok.AccessLevel;
 public class Role {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
 
     @Column(nullable = false, unique = true, length = 50)
     String name;
@@ -24,6 +25,7 @@ public class Role {
     @Column(length = 255)
     String description;
 }
+
 
 
 

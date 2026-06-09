@@ -5,12 +5,13 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.AccessLevel;
 import org.example.supperapp.module.promotion.enums.RewardType;
+import java.util.UUID;
 
 @Entity @Table(name = "loyalty_rewards")
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class LoyaltyReward {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Long id;
+    @Id @GeneratedValue(strategy = GenerationType.UUID) private UUID id;
     @Column(length = 200) private String name;
     @Column(columnDefinition = "TEXT") private String description;
     @Column(name = "points_required", nullable = false) private Integer pointsRequired;
@@ -19,6 +20,7 @@ public class LoyaltyReward {
     Integer stock;
     @Column(name = "is_active", nullable = false) @Builder.Default private Boolean isActive = true;
 }
+
 
 
 

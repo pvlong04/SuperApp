@@ -7,6 +7,7 @@ import lombok.AccessLevel;
 import org.example.supperapp.module.user.enums.DevicePlatform;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "device_tokens", uniqueConstraints = {
@@ -21,11 +22,11 @@ import java.time.LocalDateTime;
 public class DeviceToken {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
 
     @Column(name = "user_id", nullable = false)
-    Long userId;
+    UUID userId;
 
     @Column(nullable = false, length = 500)
     String token;
@@ -44,6 +45,7 @@ public class DeviceToken {
         }
     }
 }
+
 
 
 

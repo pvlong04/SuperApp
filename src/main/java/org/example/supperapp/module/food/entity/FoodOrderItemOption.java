@@ -5,6 +5,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.AccessLevel;
 import java.math.BigDecimal;
+import java.util.UUID;
 
 @Entity
 @Table(name = "food_order_item_options")
@@ -16,10 +17,10 @@ import java.math.BigDecimal;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class FoodOrderItemOption {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
     @Column(name = "food_order_item_id", nullable = false)
-    Long foodOrderItemId;
+    UUID foodOrderItemId;
     @Column(name = "option_name", length = 100)
     String optionName;
     @Column(name = "value_name", length = 100)
@@ -27,6 +28,7 @@ public class FoodOrderItemOption {
     @Column(name = "extra_price", precision = 15, scale = 2)
     BigDecimal extraPrice;
 }
+
 
 
 

@@ -5,6 +5,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.AccessLevel;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "invoices")
@@ -17,11 +18,11 @@ import java.time.LocalDateTime;
 public class Invoice {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
 
     @Column(name = "order_id", nullable = false, unique = true)
-    Long orderId;
+    UUID orderId;
 
     @Column(name = "invoice_number", nullable = false, unique = true, length = 30)
     String invoiceNumber;
@@ -32,6 +33,7 @@ public class Invoice {
     @Column(name = "generated_at")
     LocalDateTime generatedAt;
 }
+
 
 
 

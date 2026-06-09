@@ -6,6 +6,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.AccessLevel;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 /** Partitioned by RANGE on recorded_at — see Flyway migration. */
 @Entity
@@ -22,11 +23,11 @@ import java.time.LocalDateTime;
 public class RideLocation {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
 
     @Column(name = "ride_id", nullable = false)
-    Long rideId;
+    UUID rideId;
 
     @Column(nullable = false, precision = 10, scale = 7)
     BigDecimal latitude;
@@ -37,6 +38,7 @@ public class RideLocation {
     @Column(name = "recorded_at", nullable = false)
     LocalDateTime recordedAt;
 }
+
 
 
 

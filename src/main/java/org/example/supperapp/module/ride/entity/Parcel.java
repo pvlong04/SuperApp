@@ -8,6 +8,7 @@ import org.example.supperapp.common.audit.BaseEntity;
 import org.example.supperapp.module.ride.enums.ParcelStatus;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
 @Entity
 @Table(name = "parcels", indexes = {
@@ -23,10 +24,10 @@ import java.math.BigDecimal;
 public class Parcel extends BaseEntity {
 
     @Column(name = "user_id", nullable = false)
-    Long userId;
+    UUID userId;
 
     @Column(name = "driver_id")
-    Long driverId;
+    UUID driverId;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 15)
@@ -71,6 +72,7 @@ public class Parcel extends BaseEntity {
     @Column(name = "idempotency_key", unique = true, length = 36)
     String idempotencyKey;
 }
+
 
 
 

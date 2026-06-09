@@ -7,6 +7,7 @@ import lombok.AccessLevel;
 import org.example.supperapp.module.order.enums.ShipmentStatus;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "shipments", indexes = {
@@ -21,11 +22,11 @@ import java.time.LocalDateTime;
 public class Shipment {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
 
     @Column(name = "order_id", nullable = false)
-    Long orderId;
+    UUID orderId;
 
     @Column(name = "tracking_number", length = 50)
     String trackingNumber;
@@ -56,6 +57,7 @@ public class Shipment {
         }
     }
 }
+
 
 
 

@@ -7,6 +7,7 @@ import lombok.AccessLevel;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "driver_earnings", indexes = {
@@ -22,14 +23,14 @@ import java.time.LocalDateTime;
 public class DriverEarning {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
 
     @Column(name = "driver_id", nullable = false)
-    Long driverId;
+    UUID driverId;
 
     @Column(name = "job_id", nullable = false)
-    Long jobId;
+    UUID jobId;
 
     @Column(nullable = false, precision = 15, scale = 2)
     BigDecimal amount;
@@ -55,6 +56,7 @@ public class DriverEarning {
         }
     }
 }
+
 
 
 

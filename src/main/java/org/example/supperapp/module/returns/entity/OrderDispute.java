@@ -7,6 +7,7 @@ import lombok.AccessLevel;
 import org.example.supperapp.module.returns.enums.DisputeStatus;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "order_disputes", indexes = {
@@ -22,14 +23,14 @@ import java.time.LocalDateTime;
 public class OrderDispute {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
 
     @Column(name = "order_id", nullable = false)
-    Long orderId;
+    UUID orderId;
 
     @Column(name = "user_id", nullable = false)
-    Long userId;
+    UUID userId;
 
     @Column(nullable = false, length = 500)
     String reason;
@@ -43,7 +44,7 @@ public class OrderDispute {
     String resolutionNote;
 
     @Column(name = "resolved_by")
-    Long resolvedBy;
+    UUID resolvedBy;
 
     @Column(name = "resolved_at")
     LocalDateTime resolvedAt;
@@ -58,6 +59,8 @@ public class OrderDispute {
         }
     }
 }
+
+
 
 
 

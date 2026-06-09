@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.AccessLevel;
+import java.util.UUID;
 @Entity
 @Table(name = "notification_preferences")
 @Getter
@@ -14,10 +15,10 @@ import lombok.AccessLevel;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class NotificationPreference {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
     @Column(name = "user_id", nullable = false)
-    Long userId;
+    UUID userId;
     @Column(nullable = false, length = 50)
     String category;
     @Column(name = "push_enabled", nullable = false)
@@ -27,6 +28,7 @@ public class NotificationPreference {
     @Builder.Default
     Boolean emailEnabled = true;
 }
+
 
 
 

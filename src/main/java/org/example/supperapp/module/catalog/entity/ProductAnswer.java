@@ -5,6 +5,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.AccessLevel;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "product_answers", indexes = {
@@ -19,15 +20,15 @@ import java.time.LocalDateTime;
 public class ProductAnswer {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
 
     @Column(name = "question_id", nullable = false)
-    Long questionId;
+    UUID questionId;
 
     /** Logical ref → catalog.shops (no FK constraint). */
     @Column(name = "shop_id", nullable = false)
-    Long shopId;
+    UUID shopId;
 
     @Column(nullable = false, columnDefinition = "TEXT")
     String content;
@@ -42,6 +43,7 @@ public class ProductAnswer {
         }
     }
 }
+
 
 
 

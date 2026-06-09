@@ -7,6 +7,7 @@ import lombok.AccessLevel;
 import org.example.supperapp.common.audit.BaseEntity;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
 @Entity
 @Table(name = "skus", indexes = {
@@ -21,7 +22,7 @@ import java.math.BigDecimal;
 public class Sku extends BaseEntity {
 
     @Column(name = "product_id", nullable = false)
-    Long productId;
+    UUID productId;
 
     @Column(name = "sku_code", unique = true, length = 50)
     String skuCode;
@@ -48,6 +49,7 @@ public class Sku extends BaseEntity {
     @Builder.Default
     Boolean isActive = true;
 }
+
 
 
 

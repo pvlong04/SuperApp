@@ -8,6 +8,7 @@ import org.example.supperapp.module.user.enums.Gender;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "user_profiles")
@@ -20,11 +21,11 @@ import java.time.LocalDateTime;
 public class UserProfile {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
 
     @Column(name = "user_id", nullable = false, unique = true)
-    Long userId;
+    UUID userId;
 
     @Column(name = "full_name", length = 100)
     String fullName;
@@ -55,6 +56,7 @@ public class UserProfile {
         updatedAt = LocalDateTime.now();
     }
 }
+
 
 
 

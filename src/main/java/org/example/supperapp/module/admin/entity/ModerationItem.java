@@ -8,6 +8,7 @@ import org.example.supperapp.module.admin.enums.ModerationItemType;
 import org.example.supperapp.module.admin.enums.ModerationStatus;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "moderation_items", indexes = {
@@ -21,13 +22,13 @@ import java.time.LocalDateTime;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class ModerationItem {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
     @Enumerated(EnumType.STRING)
     @Column(name = "item_type", nullable = false, length = 15)
     ModerationItemType itemType;
     @Column(name = "item_id", nullable = false)
-    Long itemId;
+    UUID itemId;
     @Column(length = 500)
     String reason;
     @Enumerated(EnumType.STRING)
@@ -35,7 +36,7 @@ public class ModerationItem {
     @Builder.Default
     ModerationStatus status = ModerationStatus.PENDING;
     @Column(name = "reviewer_id")
-    Long reviewerId;
+    UUID reviewerId;
     @Column(name = "review_note", length = 500)
     String reviewNote;
     @Column(name = "created_at")
@@ -48,6 +49,7 @@ public class ModerationItem {
         if (createdAt == null) createdAt = LocalDateTime.now();
     }
 }
+
 
 
 

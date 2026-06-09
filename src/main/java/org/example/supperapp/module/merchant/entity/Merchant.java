@@ -6,6 +6,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.AccessLevel;
 import org.example.supperapp.common.audit.BaseEntity;
 import org.example.supperapp.module.merchant.enums.MerchantStatus;
+import java.util.UUID;
 
 @Entity
 @Table(name = "merchants")
@@ -18,10 +19,10 @@ import org.example.supperapp.module.merchant.enums.MerchantStatus;
 public class Merchant extends BaseEntity {
 
     @Column(name = "user_id", nullable = false, unique = true)
-    Long userId;
+    UUID userId;
 
     @Column(name = "shop_id")
-    Long shopId;
+    UUID shopId;
 
     @Column(name = "business_name", length = 200)
     String businessName;
@@ -40,6 +41,7 @@ public class Merchant extends BaseEntity {
     @Builder.Default
     MerchantStatus status = MerchantStatus.PENDING;
 }
+
 
 
 

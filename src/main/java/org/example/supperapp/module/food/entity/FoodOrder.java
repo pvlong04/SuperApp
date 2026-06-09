@@ -8,6 +8,7 @@ import org.example.supperapp.common.audit.BaseEntity;
 import org.example.supperapp.module.food.enums.FoodOrderStatus;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
 @Entity
 @Table(name = "food_orders", indexes = {
@@ -23,11 +24,11 @@ import java.math.BigDecimal;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class FoodOrder extends BaseEntity {
     @Column(name = "user_id", nullable = false)
-    Long userId;
+    UUID userId;
     @Column(name = "restaurant_id", nullable = false)
-    Long restaurantId;
+    UUID restaurantId;
     @Column(name = "driver_id")
-    Long driverId;
+    UUID driverId;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 15)
@@ -56,6 +57,7 @@ public class FoodOrder extends BaseEntity {
     @Column(name = "idempotency_key", unique = true, length = 36)
     String idempotencyKey;
 }
+
 
 
 

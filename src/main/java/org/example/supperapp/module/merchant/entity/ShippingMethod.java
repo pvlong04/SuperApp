@@ -5,6 +5,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.AccessLevel;
 import java.math.BigDecimal;
+import java.util.UUID;
 
 @Entity
 @Table(name = "shipping_methods", indexes = {
@@ -19,11 +20,11 @@ import java.math.BigDecimal;
 public class ShippingMethod {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
 
     @Column(name = "shop_id", nullable = false)
-    Long shopId;
+    UUID shopId;
 
     @Column(nullable = false, length = 100)
     String name;
@@ -41,6 +42,7 @@ public class ShippingMethod {
     @Builder.Default
     Boolean isActive = true;
 }
+
 
 
 

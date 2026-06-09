@@ -4,5 +4,6 @@ public enum OtpPurpose {
     LOGIN,
     REGISTER,
     RESET_PASSWORD,
-    VERIFY_EMAIL
+    VERIFY_EMAIL,
+    VERIFY_PHONE;
 }

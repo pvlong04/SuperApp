@@ -9,6 +9,7 @@ import org.example.supperapp.module.food.enums.RestaurantStatus;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "restaurants", indexes = {
@@ -22,11 +23,11 @@ import java.time.LocalTime;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class Restaurant {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
 
     @Column(name = "owner_id", nullable = false)
-    Long ownerId;
+    UUID ownerId;
 
     @Column(nullable = false, length = 200)
     String name;
@@ -86,6 +87,7 @@ public class Restaurant {
         if (createdAt == null) createdAt = LocalDateTime.now();
     }
 }
+
 
 
 

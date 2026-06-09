@@ -6,6 +6,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.AccessLevel;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "driver_incentive_progress", uniqueConstraints = {
@@ -20,14 +21,14 @@ import java.time.LocalDateTime;
 public class DriverIncentiveProgress {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
 
     @Column(name = "driver_id", nullable = false)
-    Long driverId;
+    UUID driverId;
 
     @Column(name = "incentive_id", nullable = false)
-    Long incentiveId;
+    UUID incentiveId;
 
     @Column(name = "current_value", precision = 15, scale = 2)
     @Builder.Default
@@ -40,6 +41,7 @@ public class DriverIncentiveProgress {
     @Column(name = "completed_at")
     LocalDateTime completedAt;
 }
+
 
 
 

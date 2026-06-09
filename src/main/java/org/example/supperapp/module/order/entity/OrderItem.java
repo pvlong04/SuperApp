@@ -5,6 +5,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.AccessLevel;
 import java.math.BigDecimal;
+import java.util.UUID;
 
 @Entity
 @Table(name = "order_items", indexes = {
@@ -19,14 +20,14 @@ import java.math.BigDecimal;
 public class OrderItem {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
 
     @Column(name = "order_id", nullable = false)
-    Long orderId;
+    UUID orderId;
 
     @Column(name = "sku_id", nullable = false)
-    Long skuId;
+    UUID skuId;
 
     @Column(name = "product_name_snapshot", nullable = false, length = 300)
     String productNameSnapshot;
@@ -43,6 +44,7 @@ public class OrderItem {
     @Column(name = "image_url_snapshot", length = 500)
     String imageUrlSnapshot;
 }
+
 
 
 

@@ -7,6 +7,7 @@ import lombok.AccessLevel;
 import org.example.supperapp.module.identity.enums.OAuthProvider;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "oauth_accounts", uniqueConstraints = {
@@ -21,8 +22,8 @@ import java.time.LocalDateTime;
 public class OAuthAccount {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
@@ -48,6 +49,7 @@ public class OAuthAccount {
         }
     }
 }
+
 
 
 

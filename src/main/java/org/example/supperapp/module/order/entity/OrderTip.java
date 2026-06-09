@@ -6,6 +6,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.AccessLevel;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "order_tips", indexes = {
@@ -20,14 +21,14 @@ import java.time.LocalDateTime;
 public class OrderTip {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
 
     @Column(name = "order_id", nullable = false)
-    Long orderId;
+    UUID orderId;
 
     @Column(name = "user_id", nullable = false)
-    Long userId;
+    UUID userId;
 
     @Column(nullable = false, precision = 15, scale = 2)
     BigDecimal amount;
@@ -42,6 +43,7 @@ public class OrderTip {
         }
     }
 }
+
 
 
 

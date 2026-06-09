@@ -5,6 +5,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.AccessLevel;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "search_history", indexes = {
@@ -18,10 +19,10 @@ import java.time.LocalDateTime;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class SearchHistory {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
     @Column(name = "user_id", nullable = false)
-    Long userId;
+    UUID userId;
     @Column(nullable = false, length = 300)
     String keyword;
     @Column(name = "searched_at")
@@ -32,6 +33,7 @@ public class SearchHistory {
         if (searchedAt == null) searchedAt = LocalDateTime.now();
     }
 }
+
 
 
 

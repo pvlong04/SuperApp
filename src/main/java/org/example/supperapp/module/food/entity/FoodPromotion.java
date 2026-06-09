@@ -8,6 +8,7 @@ import org.example.supperapp.module.food.enums.DiscountType;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "food_promotions", indexes = {@Index(name = "idx_food_promos_restaurant", columnList = "restaurant_id")})
@@ -19,10 +20,10 @@ import java.time.LocalDateTime;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class FoodPromotion {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
     @Column(name = "restaurant_id", nullable = false)
-    Long restaurantId;
+    UUID restaurantId;
     @Column(length = 200)
     String title;
     @Enumerated(EnumType.STRING)
@@ -40,6 +41,7 @@ public class FoodPromotion {
     @Builder.Default
     Boolean isActive = true;
 }
+
 
 
 

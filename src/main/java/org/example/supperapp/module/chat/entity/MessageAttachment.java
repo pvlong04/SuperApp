@@ -5,6 +5,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.AccessLevel;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "message_attachments")
@@ -16,10 +17,10 @@ import java.time.LocalDateTime;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class MessageAttachment {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
     @Column(name = "message_id", nullable = false)
-    Long messageId;
+    UUID messageId;
     @Column(name = "file_url", nullable = false, length = 500)
     String fileUrl;
     @Column(name = "file_name", length = 200)
@@ -36,6 +37,7 @@ public class MessageAttachment {
         if (createdAt == null) createdAt = LocalDateTime.now();
     }
 }
+
 
 
 

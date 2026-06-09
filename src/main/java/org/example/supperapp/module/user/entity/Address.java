@@ -7,6 +7,7 @@ import lombok.AccessLevel;
 import org.example.supperapp.common.audit.BaseEntity;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
 @Entity
 @Table(name = "addresses", indexes = {
@@ -21,7 +22,7 @@ import java.math.BigDecimal;
 public class Address extends BaseEntity {
 
     @Column(name = "user_id", nullable = false)
-    Long userId;
+    UUID userId;
 
     @Column(length = 50)
     String label;
@@ -39,6 +40,7 @@ public class Address extends BaseEntity {
     @Builder.Default
     Boolean isDefault = false;
 }
+
 
 
 

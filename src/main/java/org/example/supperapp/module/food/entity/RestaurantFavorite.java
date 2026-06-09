@@ -6,6 +6,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.AccessLevel;
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "restaurant_favorites")
@@ -19,10 +20,10 @@ import java.time.LocalDateTime;
 public class RestaurantFavorite {
     @Id
     @Column(name = "user_id")
-    Long userId;
+    UUID userId;
     @Id
     @Column(name = "restaurant_id")
-    Long restaurantId;
+    UUID restaurantId;
     @Column(name = "created_at")
     LocalDateTime createdAt;
 
@@ -37,10 +38,11 @@ public class RestaurantFavorite {
     @AllArgsConstructor
     @EqualsAndHashCode
     public static class RestaurantFavoriteId implements Serializable {
-        Long userId;
-        Long restaurantId;
+        UUID userId;
+        UUID restaurantId;
     }
 }
+
 
 
 

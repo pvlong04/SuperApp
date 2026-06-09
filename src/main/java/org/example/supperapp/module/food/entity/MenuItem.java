@@ -5,6 +5,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.AccessLevel;
 import java.math.BigDecimal;
+import java.util.UUID;
 
 @Entity
 @Table(name = "menu_items", indexes = {@Index(name = "idx_menu_items_menu", columnList = "menu_id")})
@@ -16,10 +17,10 @@ import java.math.BigDecimal;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class MenuItem {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
     @Column(name = "menu_id", nullable = false)
-    Long menuId;
+    UUID menuId;
     @Column(nullable = false, length = 200)
     String name;
     @Column(columnDefinition = "TEXT")
@@ -35,6 +36,7 @@ public class MenuItem {
     @Builder.Default
     Integer sortOrder = 0;
 }
+
 
 
 

@@ -7,6 +7,7 @@ import lombok.AccessLevel;
 import org.example.supperapp.module.session.enums.OtpPurpose;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "otp_records", indexes = {
@@ -21,8 +22,8 @@ import java.time.LocalDateTime;
 public class OtpRecord {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
 
     @Column(nullable = false, length = 20)
     String phone;
@@ -55,6 +56,7 @@ public class OtpRecord {
         }
     }
 }
+
 
 
 

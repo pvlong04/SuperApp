@@ -6,6 +6,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.AccessLevel;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "ride_stops", indexes = {
@@ -20,11 +21,11 @@ import java.time.LocalDateTime;
 public class RideStop {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
 
     @Column(name = "ride_id", nullable = false)
-    Long rideId;
+    UUID rideId;
 
     @Column(name = "stop_order", nullable = false)
     Integer stopOrder;
@@ -41,6 +42,7 @@ public class RideStop {
     @Column(name = "arrived_at")
     LocalDateTime arrivedAt;
 }
+
 
 
 

@@ -3,6 +3,7 @@ package org.example.supperapp.common.audit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
+import java.util.UUID;
 
 /**
  * Centralized audit logger for cross-cutting audit trail concerns.
@@ -16,14 +17,14 @@ public class AuditLogger {
     /**
      * Log a generic audit event.
      */
-    public void log(String action, String resourceType, Long resourceId, String details) {
+    public void log(String action, String resourceType, UUID resourceId, String details) {
         log.info("AUDIT | action={} | resource={}:{} | details={}", action, resourceType, resourceId, details);
     }
 
     /**
      * Log a critical audit event (e.g., payment, role change, fraud).
      */
-    public void logCritical(String action, String resourceType, Long resourceId, String details) {
+    public void logCritical(String action, String resourceType, UUID resourceId, String details) {
         log.warn("AUDIT_CRITICAL | action={} | resource={}:{} | details={}", action, resourceType, resourceId, details);
     }
 }

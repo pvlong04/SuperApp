@@ -5,6 +5,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.AccessLevel;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "product_questions", indexes = {
@@ -19,14 +20,14 @@ import java.time.LocalDateTime;
 public class ProductQuestion {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
 
     @Column(name = "product_id", nullable = false)
-    Long productId;
+    UUID productId;
 
     @Column(name = "user_id", nullable = false)
-    Long userId;
+    UUID userId;
 
     @Column(nullable = false, columnDefinition = "TEXT")
     String question;
@@ -35,7 +36,7 @@ public class ProductQuestion {
     String answer;
 
     @Column(name = "answered_by")
-    Long answeredBy;
+    UUID answeredBy;
 
     @Column(name = "answered_at")
     LocalDateTime answeredAt;
@@ -50,6 +51,8 @@ public class ProductQuestion {
         }
     }
 }
+
+
 
 
 

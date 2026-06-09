@@ -8,6 +8,7 @@ import org.example.supperapp.module.merchant.enums.PayoutStatus;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "merchant_payouts", indexes = {
@@ -22,11 +23,11 @@ import java.time.LocalDateTime;
 public class MerchantPayout {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
 
     @Column(name = "merchant_id", nullable = false)
-    Long merchantId;
+    UUID merchantId;
 
     @Column(nullable = false, precision = 15, scale = 2)
     BigDecimal amount;
@@ -44,6 +45,7 @@ public class MerchantPayout {
     @Column(name = "completed_at")
     LocalDateTime completedAt;
 }
+
 
 
 

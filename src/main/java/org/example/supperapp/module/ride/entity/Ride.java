@@ -10,6 +10,7 @@ import org.example.supperapp.module.ride.enums.RideStatus;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "rides", indexes = {
@@ -26,10 +27,10 @@ import java.time.LocalDateTime;
 public class Ride extends BaseEntity {
 
     @Column(name = "user_id", nullable = false)
-    Long userId;
+    UUID userId;
 
     @Column(name = "driver_id")
-    Long driverId;
+    UUID driverId;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "vehicle_type", nullable = false, length = 10)
@@ -82,6 +83,7 @@ public class Ride extends BaseEntity {
     @Column(name = "idempotency_key", unique = true, length = 36)
     String idempotencyKey;
 }
+
 
 
 

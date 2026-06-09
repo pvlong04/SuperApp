@@ -10,6 +10,7 @@ import org.example.supperapp.module.payment.enums.PaymentRefType;
 import org.example.supperapp.module.payment.enums.PaymentStatus;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity @Table(name = "payments", indexes = {
     @Index(name = "idx_payments_user", columnList = "user_id"),
@@ -21,7 +22,7 @@ import java.time.LocalDateTime;
 public class Payment extends BaseEntity {
 
     @Column(name = "user_id", nullable = false)
-    Long userId;
+    UUID userId;
 
     /** Polymorphic reference type: ORDER, RIDE, FOOD, WALLET */
     @Enumerated(EnumType.STRING)
@@ -30,7 +31,7 @@ public class Payment extends BaseEntity {
 
     /** Polymorphic reference ID — points to orders/rides/food_orders based on ref_type */
     @Column(name = "ref_id", nullable = false)
-    Long refId;
+    UUID refId;
 
     @Column(nullable = false, precision = 15, scale = 2)
     BigDecimal amount;
@@ -53,6 +54,7 @@ public class Payment extends BaseEntity {
     @Column(name = "paid_at")
     LocalDateTime paidAt;
 }
+
 
 
 

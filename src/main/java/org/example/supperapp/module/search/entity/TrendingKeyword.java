@@ -5,6 +5,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.AccessLevel;
 import java.time.LocalDate;
+import java.util.UUID;
 
 @Entity
 @Table(name = "trending_keywords")
@@ -16,8 +17,8 @@ import java.time.LocalDate;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class TrendingKeyword {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
     @Column(nullable = false, length = 300)
     String keyword;
     @Column(name = "search_count")
@@ -26,6 +27,7 @@ public class TrendingKeyword {
     @Column(name = "trending_date")
     LocalDate trendingDate;
 }
+
 
 
 

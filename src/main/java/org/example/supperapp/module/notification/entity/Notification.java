@@ -5,6 +5,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.AccessLevel;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "notifications", indexes = {
@@ -19,10 +20,10 @@ import java.time.LocalDateTime;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class Notification {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
     @Column(name = "user_id", nullable = false)
-    Long userId;
+    UUID userId;
     @Column(nullable = false, length = 200)
     String title;
     @Column(nullable = false, columnDefinition = "TEXT")
@@ -32,7 +33,7 @@ public class Notification {
     @Column(name = "ref_type", length = 50)
     String refType;
     @Column(name = "ref_id")
-    Long refId;
+    UUID refId;
     @Column(name = "is_read", nullable = false)
     @Builder.Default
     Boolean isRead = false;
@@ -46,6 +47,7 @@ public class Notification {
         if (createdAt == null) createdAt = LocalDateTime.now();
     }
 }
+
 
 
 

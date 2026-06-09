@@ -5,6 +5,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.AccessLevel;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "product_images", indexes = {
@@ -19,11 +20,11 @@ import java.time.LocalDateTime;
 public class ProductImage {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
 
     @Column(name = "product_id", nullable = false)
-    Long productId;
+    UUID productId;
 
     @Column(name = "image_url", nullable = false, length = 500)
     String imageUrl;
@@ -42,6 +43,7 @@ public class ProductImage {
         }
     }
 }
+
 
 
 

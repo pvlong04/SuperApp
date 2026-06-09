@@ -8,6 +8,7 @@ import org.example.supperapp.common.audit.BaseEntity;
 import org.example.supperapp.module.catalog.enums.ProductStatus;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
 @Entity
 @Table(name = "products", indexes = {
@@ -24,10 +25,10 @@ import java.math.BigDecimal;
 public class Product extends BaseEntity {
 
     @Column(name = "shop_id", nullable = false)
-    Long shopId;
+    UUID shopId;
 
     @Column(name = "category_id")
-    Long categoryId;
+    UUID categoryId;
 
     @Column(nullable = false, length = 300)
     String name;
@@ -61,6 +62,7 @@ public class Product extends BaseEntity {
     @Builder.Default
     ProductStatus status = ProductStatus.DRAFT;
 }
+
 
 
 

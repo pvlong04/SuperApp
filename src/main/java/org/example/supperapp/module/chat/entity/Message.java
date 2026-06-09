@@ -7,6 +7,7 @@ import lombok.AccessLevel;
 import org.example.supperapp.module.chat.enums.MessageType;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "messages", indexes = {
@@ -21,12 +22,12 @@ import java.time.LocalDateTime;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class Message {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
     @Column(name = "conversation_id", nullable = false)
-    Long conversationId;
+    UUID conversationId;
     @Column(name = "sender_id", nullable = false)
-    Long senderId;
+    UUID senderId;
     @Column(columnDefinition = "TEXT")
     String content;
     @Enumerated(EnumType.STRING)
@@ -46,6 +47,7 @@ public class Message {
         if (createdAt == null) createdAt = LocalDateTime.now();
     }
 }
+
 
 
 

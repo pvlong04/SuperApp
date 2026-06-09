@@ -5,6 +5,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.AccessLevel;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "audit_logs", indexes = {
@@ -19,16 +20,16 @@ import java.time.LocalDateTime;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class AuditLog {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
     @Column(name = "user_id")
-    Long userId;
+    UUID userId;
     @Column(nullable = false, length = 100)
     String action;
     @Column(name = "entity_type", length = 50)
     String entityType;
     @Column(name = "entity_id")
-    Long entityId;
+    UUID entityId;
     @Column(name = "details_json", columnDefinition = "JSON")
     String detailsJson;
     @Column(name = "ip_address", length = 45)
@@ -43,6 +44,7 @@ public class AuditLog {
         if (createdAt == null) createdAt = LocalDateTime.now();
     }
 }
+
 
 
 
