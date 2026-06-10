@@ -1,6 +1,8 @@
+# Application configuration for SuperApp
 server:
   port: ${SERVER_PORT:8080}
 
+# Spring application configuration
 spring:
   application:
     name: superapp
@@ -21,6 +23,13 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+  cache:
+    type: redis
+    redis:
+      time-to-live: 30m
+      cache-null-values: false
+      use-key-prefix: true
+      key-prefix: superapp::
   data:
     redis:
       host: ${REDIS_HOST:localhost}
@@ -28,6 +37,14 @@ spring:
       password: ${REDIS_PASSWORD:}
       database: ${REDIS_DATABASE:0}
       timeout: 2s
+
+app:
+  security:
+    jwt:
+      issuer: superapp
+      access-token-ttl-minutes: 15
+      refresh-token-ttl-days: 14
+      secret: ${JWT_SECRET:change-me-to-very-long-random-secret-at-least-64-bytes}
 
 management:
   endpoints:
