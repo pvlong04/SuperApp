@@ -44,7 +44,7 @@ app:
       issuer: superapp
       access-token-ttl-minutes: 15
       refresh-token-ttl-days: 14
-      secret: ${JWT_SECRET:change-me-to-very-long-random-secret-at-least-64-bytes}
+      secret: ${JWT_SECRET:BykaYLGg9rLXKMFW8dVIXXkPYMFH7Lu52iJEFloHB9B}
 
 management:
   endpoints:

@@ -18,7 +18,39 @@ bin/
 !**/src/test/**/bin/
 
 
-.env.example
+## Local env / secrets
+.env
+.env.*
+!.env.example
+application-local.yml
+application-local.properties
+application-*.local.yml
+application-*.local.properties
+docker-compose.override.yml
+
+## Logs / runtime files
+*.log
+logs/
+hs_err_pid*
+replay_pid*
+
+## Local database / cache files
+*.db
+*.sqlite
+*.sqlite3
+*.mv.db
+*.h2.db
+*.trace.db
+
+## Generated / compiled artifacts
+*.class
+
+## Windows OS junk
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+ehthumbs.db
+
 ### IntelliJ IDEA ###
 .idea
 *.iws
