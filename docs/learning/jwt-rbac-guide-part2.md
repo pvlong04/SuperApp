@@ -120,17 +120,19 @@ public class JwtTokenProvider {
     public String generateAccessToken(UUID userId, Set<String> roles, UUID sessionId) {
         Date now = new Date();
         // Tính thời gian hết hạn: now + 15 phút (đổi ra milliseconds)
-        Date expiry = new Date(now.getTime() + jwtConfig.getAccessTokenTtlMinutes() * 60 * 1000L);
+        // Dùng 60000L để tránh tràn số (Integer Overflow) nếu TTL lớn
+        Date expiry = new Date(now.getTime() + jwtConfig.getAccessTokenTtlMinutes() * 60000L);
 
         return Jwts.builder()
-                .subject(userId.toString())       // Claim "sub" = userId
-                .claim("roles", roles)             // Custom claim: danh sách role
-                .claim("sid", sessionId.toString())// Custom claim: session id
-                .issuer(jwtConfig.getIssuer())     // Claim "iss" = "superapp"
-                .issuedAt(now)                     // Claim "iat" = thời điểm tạo
-                .expiration(expiry)                // Claim "exp" = thời điểm hết hạn
-                .signWith(secretKey)               // Ký bằng secret key
-                .compact();                        // Build → chuỗi JWT
+                .subject(String.valueOf(userId))                  // Claim "sub" = userId (an toàn với null)
+                .claim("roles", roles)                            // Custom claim: danh sách role
+                // Custom claim: session id (tránh NullPointerException nếu sessionId chưa có)
+                .claim("sid", sessionId != null ? sessionId.toString() : null)
+                .issuer(jwtConfig.getIssuer())                    // Claim "iss" = "superapp"
+                .issuedAt(now)                                    // Claim "iat" = thời điểm tạo
+                .expiration(expiry)                               // Claim "exp" = thời điểm hết hạn
+                .signWith(secretKey)                              // Ký bằng secret key
+                .compact();                                       // Build → chuỗi JWT
     }
 
     // ===== TẠO REFRESH TOKEN (random UUID, KHÔNG phải JWT) =====
@@ -403,6 +405,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
  *   - Endpoint nào cần ĐĂNG NHẬP
  *   - Endpoint nào cần ROLE cụ thể
  *   - Thứ tự chạy các filter
+ *
+ * ⚠️ Các path dưới đây khớp với api-catalog.md (docs/06-api-design/)
  */
 @Configuration
 @EnableWebSecurity        // Bật Spring Security
@@ -429,30 +433,41 @@ public class SecurityConfig {
             // --- Phân quyền theo URL ---
             .authorizeHttpRequests(auth -> auth
                 // ======= PUBLIC endpoints (không cần token) =======
-                // Auth endpoints
+
+                // Auth endpoints (§2.1 api-catalog)
+                // Đăng ký, đăng nhập, OTP, OAuth, refresh token
                 .requestMatchers(
-                    "/api/v1/register",
-                    "/api/v1/login",
-                    "/api/v1/login/**",
-                    "/api/v1/refresh-token",
-                    "/api/v1/otp/send",
-                    "/api/v1/oauth/**"
+                    "/v1/auth/register",
+                    "/v1/auth/login",
+                    "/v1/auth/otp/request",
+                    "/v1/auth/otp/verify",
+                    "/v1/auth/oauth/**",
+                    "/v1/auth/refresh"
                 ).permitAll()
 
-                // Product browsing (GET only)
+                // Catalog browsing — chỉ GET (§4.1 api-catalog)
+                // Khách vãng lai xem sản phẩm, danh mục, brand
                 .requestMatchers(HttpMethod.GET,
-                    "/api/v1/products/**",
-                    "/api/v1/categories/**",
-                    "/api/v1/shops/**",
-                    "/api/v1/restaurants/**",
-                    "/api/v1/cuisines",
-                    "/api/v1/menuitems/**",
-                    "/api/v1/search/**",
-                    "/api/v1/vouchers/**",
-                    "/api/v1/flashsales/**",
-                    "/api/v1/banners",
-                    "/api/v1/foodpromotions",
-                    "/api/v1/loyalty/rewards"
+                    "/v1/catalog/categories/**",
+                    "/v1/catalog/products/**",
+                    "/v1/catalog/brands/**"
+                ).permitAll()
+
+                // Search — chỉ GET (§4.2 api-catalog)
+                .requestMatchers(HttpMethod.GET,
+                    "/v1/search/products",
+                    "/v1/search/suggest",
+                    "/v1/search/trending"
+                ).permitAll()
+
+                // Food restaurant browsing — chỉ GET (§5.1 api-catalog)
+                .requestMatchers(HttpMethod.GET,
+                    "/v1/delivery/food/restaurants/**"
+                ).permitAll()
+
+                // Bank supported list — public (§3.7 api-catalog)
+                .requestMatchers(HttpMethod.GET,
+                    "/v1/bank-accounts/supported-banks"
                 ).permitAll()
 
                 // Actuator health & info
@@ -462,17 +477,24 @@ public class SecurityConfig {
                 ).permitAll()
 
                 // ======= ROLE-based endpoints =======
-                // ADMIN — tất cả /admin/** cần role ADMIN
-                .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
+                // ⚠️ ADMIN có quyền truy cập TẤT CẢ API trong hệ thống
+
+                // ADMIN-only endpoints
+                .requestMatchers("/v1/admin/**").hasRole("ADMIN")
                 .requestMatchers("/actuator/prometheus").hasRole("ADMIN")
 
-                // MERCHANT — tất cả /merchant/** cần role MERCHANT
-                .requestMatchers("/api/v1/merchant/**").hasRole("MERCHANT")
+                // MERCHANT endpoints — ADMIN cũng vào được
+                // RoleName.java chỉ có: USER, MERCHANT, DRIVER, ADMIN
+                // Seller (bán hàng) và Restaurant (nhà hàng) đều dùng role MERCHANT
+                .requestMatchers("/v1/seller/**").hasAnyRole("MERCHANT", "ADMIN")
+                .requestMatchers("/v1/restaurant/**").hasAnyRole("MERCHANT", "ADMIN")
 
-                // DRIVER — tất cả /driver/** cần role DRIVER
-                .requestMatchers("/api/v1/driver/**").hasRole("DRIVER")
+                // DRIVER endpoints — ADMIN cũng vào được
+                .requestMatchers("/v1/driver/**").hasAnyRole("DRIVER", "ADMIN")
 
-                // ======= Tất cả còn lại → phải đăng nhập =======
+                // ======= Tất cả còn lại → phải đăng nhập (bất kỳ role nào) =======
+                // Ví dụ: /v1/wallet/**, /v1/orders/**, /v1/carts/**,
+                //         /v1/users/me, /v1/notifications/**, ...
                 .anyRequest().authenticated()
             )
 

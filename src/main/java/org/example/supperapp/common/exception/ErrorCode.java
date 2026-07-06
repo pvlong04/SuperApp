@@ -15,10 +15,14 @@ public enum ErrorCode {
     UNAUTHORIZED("E101", "Unauthorized access"),
     INVALID_TOKEN("E102", "Invalid authentication token"),
     EXPIRED_TOKEN("E103", "Expired authentication token"),
+    MISSING_TOKEN("E104", "Authentication token is required"),
+    MALFORMED_TOKEN("E105", "Authentication token is malformed"),
 
     // 403 Forbidden
     FORBIDDEN("E201", "Forbidden access"),
     INSUFFICIENT_PERMISSIONS("E202", "Insufficient permissions"),
+    ACCOUNT_LOCKED("E203", "Account has been locked"),
+    ACCOUNT_DISABLED("E204", "Account has been disabled"),
 
     // 404 Not Found
     RESOURCE_NOT_FOUND("E301", "Resource not found"),

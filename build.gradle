@@ -67,6 +67,20 @@ dependencies {
     annotationProcessor 'org.mapstruct:mapstruct-processor:1.5.5.Final'
     annotationProcessor 'org.projectlombok:lombok-mapstruct-binding:0.2.0'
 
+    // --- Spring Security -----------------------------------------------
+// Framework bảo mật — tự động chặn tất cả request nếu chưa config
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+
+// --- JWT Library (JJWT) -------------------------------------------
+// Thư viện tạo + verify JWT tokens
+// Chia 3 jar: api (interface), impl (code thực), jackson (parse JSON)
+    implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
+    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.6'
+    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.6'
+
+// --- Security Test -------------------------------------------------
+    testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
+
 }
 
 tasks.named('test') {
