@@ -22,6 +22,10 @@ bin/
 .env
 .env.*
 !.env.example
+application.yml
+application.properties
+application-*.yml
+application-*.properties
 application-local.yml
 application-local.properties
 application-*.local.yml
