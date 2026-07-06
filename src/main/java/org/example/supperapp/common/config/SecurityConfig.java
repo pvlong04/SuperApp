@@ -135,10 +135,11 @@ public class SecurityConfig {
 
                             ApiResponse<?> res = new ApiResponse<>(
                                     false,
-                                    ErrorCode.UNAUTHORIZED
-                                            .getCode();
-
-                            )
+                                    ErrorCode.UNAUTHORIZED.getCode(),
+                                    ErrorCode.UNAUTHORIZED.getMessage(),
+                                    null
+                            );
+                            objectMapper.writeValue(res.getOutputStream(), res);
                         })
                 )
                 .addFilterBefore(
