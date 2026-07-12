@@ -4,7 +4,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.example.supperapp.common.dto.ApiResponse;
-import org.example.supperapp.common.exception.BusinessException;
 import org.example.supperapp.common.exception.ErrorCode;
 import org.example.supperapp.common.security.JwtAuthenticationFilter;
 import org.springframework.context.annotation.Bean;
@@ -20,6 +19,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import com.fasterxml.jackson.databind.ObjectMapper; // ✅ ĐÚNG
 
 @Configuration
 @EnableWebSecurity
@@ -133,13 +133,24 @@ public class SecurityConfig {
                             res.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                             res.setContentType(MediaType.APPLICATION_JSON_VALUE);
 
-                            ApiResponse<?> res = new ApiResponse<>(
+                            ApiResponse<?> response = new ApiResponse<>(
                                     false,
-                                    ErrorCode.UNAUTHORIZED.getCode(),
                                     ErrorCode.UNAUTHORIZED.getMessage(),
                                     null
                             );
-                            objectMapper.writeValue(res.getOutputStream(), res);
+                            new ObjectMapper().writeValue(res.getOutputStream(), response);
+                        })
+
+                        .accessDeniedHandler((req, res, authException) -> {
+                            res.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                            res.setContentType(MediaType.APPLICATION_JSON_VALUE);
+
+                            ApiResponse<?> response = new ApiResponse<>(
+                                    false,
+                                    ErrorCode.FORBIDDEN.getMessage(),
+                                    null
+                            );
+                            new ObjectMapper().writeValue(res.getOutputStream(), response);
                         })
                 )
                 .addFilterBefore(

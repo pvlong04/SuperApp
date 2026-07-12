@@ -9,6 +9,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.example.supperapp.common.config.JwtConfig;
 import org.example.supperapp.common.exception.BusinessException;
+import org.example.supperapp.common.exception.ErrorCode;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
@@ -77,7 +78,7 @@ public class JwtTokenProvider {
                     .getPayload();
         } catch (JwtException | IllegalArgumentException ex) {
             log.error("JWT invalid: {}", ex.getMessage());
-            throw new BusinessException(org.example.supperapp.common.exception.ErrorCode.INVALID_TOKEN);
+            throw new BusinessException(ErrorCode.INVALID_TOKEN);
         }
     }
 

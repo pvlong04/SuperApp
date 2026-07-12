@@ -7,10 +7,11 @@ import lombok.experimental.FieldDefaults;
 
 @Getter
 @Setter
-@FieldDefaults(level = lombok.AccessLevel.PRIVATE, makeFinal = true)
+@FieldDefaults(level = lombok.AccessLevel.PRIVATE)
 @AllArgsConstructor
 public class ApiResponse<T> {
     Boolean success;
+    int code;
     String message;
     T data;
 }
