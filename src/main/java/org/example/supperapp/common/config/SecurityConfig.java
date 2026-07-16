@@ -135,6 +135,7 @@ public class SecurityConfig {
 
                             ApiResponse<?> response = new ApiResponse<>(
                                     false,
+                                    ErrorCode.UNAUTHORIZED.getCode(),
                                     ErrorCode.UNAUTHORIZED.getMessage(),
                                     null
                             );
@@ -147,6 +148,7 @@ public class SecurityConfig {
 
                             ApiResponse<?> response = new ApiResponse<>(
                                     false,
+                                    ErrorCode.FORBIDDEN.getCode(),
                                     ErrorCode.FORBIDDEN.getMessage(),
                                     null
                             );
@@ -159,7 +161,6 @@ public class SecurityConfig {
                 );
         return http.build();
     }
-
 
     @Bean
     public PasswordEncoder passwordEncoder() {

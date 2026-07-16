@@ -11,10 +11,10 @@ import lombok.experimental.FieldDefaults;
 @AllArgsConstructor
 public class BusinessException extends RuntimeException {
 
-    public AppException(ErrorCode errorCode) {
-        super(errorCode.getMessage());
-        this.errorCode = errorCode;
-    }
+//    public AppException(ErrorCode errorCode) {
+//        super(errorCode.getMessage());
+//        this.errorCode = errorCode;
+//    }
 
     ErrorCode errorCode;
 }

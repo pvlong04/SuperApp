@@ -28,7 +28,8 @@ public enum ErrorCode {
     RESOURCE_NOT_FOUND(4041, "Resource not found"),
 
     // 500 Internal Server Error
-    INTERNAL_SERVER_ERROR(5001, "Internal server error");
+    INTERNAL_SERVER_ERROR(5001, "Internal server error"),
+    VALIDATION_ERROR(5002, "Validation error");
 
     int code;
     String message;

@@ -11,7 +11,7 @@ import org.springframework.context.annotation.Configuration;
 @Getter
 @Setter
 @FieldDefaults(level = lombok.AccessLevel.PRIVATE)
-public class JwtConfig{
+public class JwtConfig {
     String secret;
     String issuer;
     int accessTokenTtlMinutes;
