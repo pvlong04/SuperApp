@@ -1,0 +1,88 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.0.6'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'org.example'
+version = '0.0.1-SNAPSHOT'
+description = 'SupperApp'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // --- Spring Boot starters (grouped) ---------------------------------
+    // Web MVC: Spring MVC for building REST controllers / web endpoints
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    // Spring Data JPA: ORM support (Hibernate) and Spring Data repositories
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    // JDBC starter: lower-level JDBC support, useful for direct JDBC templates / Flyway DB operations
+    implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+    // Redis starter: Spring Data Redis support for cache/session/rate-limit/OTP use cases
+    implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+    // Cache starter: enables @Cacheable/@CacheEvict and CacheManager integration
+    implementation 'org.springframework.boot:spring-boot-starter-cache'
+
+    // --- Database & Migrations -----------------------------------------
+    // Flyway core: database migrations framework
+    implementation 'org.flywaydb:flyway-core'
+    // Flyway MySQL support (optional helper for some MySQL-specific features)
+    implementation 'org.flywaydb:flyway-mysql'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    // MySQL JDBC driver required at runtime to connect to MySQL databases
+    runtimeOnly 'com.mysql:mysql-connector-j'
+
+    // --- Lombok (compile-time only) ------------------------------------
+    // compileOnly because Lombok is only needed at compile time (annotation processing produces code)
+    compileOnly 'org.projectlombok:lombok'
+    // Lombok annotation processor for compile-time code generation
+    annotationProcessor 'org.projectlombok:lombok'
+
+    // --- Testing dependencies (grouped) --------------------------------
+    // Test helpers: Spring Boot test starters providing testing utilities for JPA
+    testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
+    // Test helpers: JDBC test utilities (embedded DB support etc.)
+    testImplementation 'org.springframework.boot:spring-boot-starter-jdbc-test'
+    // Test helpers: MVC/web testing utilities (MockMvc, TestRestTemplate helpers)
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    // Lombok in test compile-only scope for tests that use Lombok-generated code
+    testCompileOnly 'org.projectlombok:lombok'
+    // Lombok for test annotation processing during tests
+    testAnnotationProcessor 'org.projectlombok:lombok'
+    // H2 in-memory database for fast tests (runtime only in test scope)
+    testRuntimeOnly 'com.h2database:h2'
+    // JUnit platform launcher for test runtime
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+    // MapStruct
+    implementation 'org.mapstruct:mapstruct:1.5.5.Final'
+    annotationProcessor 'org.mapstruct:mapstruct-processor:1.5.5.Final'
+    annotationProcessor 'org.projectlombok:lombok-mapstruct-binding:0.2.0'
+
+    // --- Spring Security -----------------------------------------------
+// Framework bảo mật — tự động chặn tất cả request nếu chưa config
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+
+// --- JWT Library (JJWT) -------------------------------------------
+// Thư viện tạo + verify JWT tokens
+// Chia 3 jar: api (interface), impl (code thực), jackson (parse JSON)
+    implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
+    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.6'
+    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.6'
+
+// --- Security Test -------------------------------------------------
+    testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
+
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
